@@ -1,6 +1,6 @@
-"""Empty conftest for unit tests — no Flask app or database setup.
+"""Empty conftest - no fixtures by default.
 
 Unit tests (test_unit.py) only exercise ai/ and services/ helpers and should
-remain lightweight (no TensorFlow, no Flask, no DB). Flask fixtures live in
-conftest_validation.py, imported only by test_validation.py.
+remain lightweight (no TensorFlow, no Flask, no DB).
+Flask fixtures are defined inline in test_validation.py.
 """

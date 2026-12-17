@@ -1,12 +1,42 @@
 """Validation / API-contract tests using the Flask test client.
 
 Covers input validation, auth boundaries, privacy rules and the legacy
-JSON endpoints — backed by a throwaway SQLite database (see conftest_validation.py).
+JSON endpoints — backed by a throwaway SQLite database.
 """
 from __future__ import annotations
 
-# Force the Flask-backed conftest to be loaded for this file only.
-pytest_plugins = ["conftest_validation"]
+import os
+import tempfile
+import uuid
+
+# Set up SQLite DB before importing app
+_TEST_DB = os.path.join(tempfile.gettempdir(), f"skinapp_pytest_{uuid.uuid4().hex[:8]}.db")
+os.environ["SKINAPP_DB_URI"] = f"sqlite:///{_TEST_DB}"
+os.environ.setdefault("SKINAPP_SECRET_KEY", "pytest-secret-key")
+
+import pytest  # noqa: E402
+from app import Analysis, User, db
+from app import app as _flask_app
+from werkzeug.security import generate_password_hash
+
+
+@pytest.fixture(scope="session")
+def app():
+    with _flask_app.app_context():
+        db.drop_all()
+        db.create_all()
+    yield _flask_app
+
+
+@pytest.fixture()
+def client(app):
+    return app.test_client()
+
+
+@pytest.fixture()
+def app_ctx(app):
+    with app.app_context():
+        yield
 
 import io
 import json
@@ -231,15 +261,18 @@ def _make_analysis(user_id: int) -> int:
     return record.id
 
 
-def test_other_user_cannot_view_analysis(authed_client, app_ctx):
-    owner = User.query.filter_by(email=authed_client.authed_email).first()
-    aid = _make_analysis(owner.id)
+def test_other_user_cannot_view_analysis(authed_client, app):
+    with app.app_context():
+        owner = User.query.filter_by(email=authed_client.authed_email).first()
+        aid = _make_analysis(owner.id)
 
-    intruder_pw = "password9"
-    intruder = User(email="intruder@example.com",
-                    password=generate_password_hash(intruder_pw))
-    db.session.add(intruder)
-    db.session.commit()
+        intruder_pw = "password9"
+        intruder = User(email="intruder@example.com",
+                        password=generate_password_hash(intruder_pw))
+        db.session.add(intruder)
+        db.session.commit()
+        intruder_id = intruder.id
+        owner_id = owner.id
 
     # log in as intruder via the normal form login
     authed_client.get("/logout")
@@ -248,7 +281,7 @@ def test_other_user_cannot_view_analysis(authed_client, app_ctx):
 
     assert authed_client.get(f"/result/{aid}").status_code == 403
     assert authed_client.get(f"/analysis/image/{aid}").status_code == 403
-    assert intruder.id != owner.id
+    assert intruder_id != owner_id
 
 
 def test_missing_analysis_returns_404(authed_client):
