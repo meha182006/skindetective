@@ -17,7 +17,9 @@ from functools import wraps
 import numpy as np
 import pymysql
 from PIL import Image
-from tensorflow.keras.models import load_model
+from tensorflow.keras.applications import MobileNetV2
+from tensorflow.keras.layers import Dense, Dropout, GlobalAveragePooling2D, Input
+from tensorflow.keras.models import Sequential
 from flask import (Flask, abort, jsonify, redirect, render_template, request,
                    send_file, url_for)
 from flask_login import (LoginManager, UserMixin, current_user,
@@ -145,8 +147,6 @@ def ensure_database():
 # Model loading (unchanged behaviour)
 # ----------------------------------------------------------------------------
 MODEL_PATH = os.path.join(BASE_DIR, "skin_disease_classifier_model.h5")
-model = load_model(MODEL_PATH, compile=False)
-
 CLASS_LABELS = [
     "Acitinic Keratosis",
     "Basal Cell Carcinoma",
@@ -158,6 +158,30 @@ CLASS_LABELS = [
     "Squamous Cell Carcinoma",
     "Vascular Lesion"
 ]
+
+
+def load_classifier_model(path: str):
+    """Rebuild the saved classifier architecture and load its H5 weights."""
+    backbone = MobileNetV2(
+        input_shape=(224, 224, 3),
+        include_top=False,
+        weights=None,
+        name="mobilenetv2_1.00_224",
+    )
+    backbone.trainable = False
+    classifier = Sequential([
+        Input(shape=(224, 224, 3), name="input_layer_1"),
+        backbone,
+        GlobalAveragePooling2D(name="global_average_pooling2d"),
+        Dense(256, activation="relu", name="dense"),
+        Dropout(0.3, name="dropout"),
+        Dense(len(CLASS_LABELS), activation="softmax", name="dense_1"),
+    ])
+    classifier.load_weights(path)
+    return classifier
+
+
+model = load_classifier_model(MODEL_PATH)
 
 CONFIDENCE_FLOOR = 0.45
 CONFIDENCE_MARGIN = 0.10

@@ -30,6 +30,26 @@ def test_junit_results_preserve_real_outcomes_and_missing_suite(tmp_path):
     assert validation.requires_attention
 
 
+def test_junit_parser_rejects_entity_expansion_payload(tmp_path):
+    (tmp_path / "unit.xml").write_text(
+        """<!DOCTYPE testsuite [
+          <!ENTITY external SYSTEM "file:///etc/passwd">
+        ]>
+        <testsuite tests="1">
+          <testcase classname="tests.test_example" name="test_external_entity">
+            <failure>&external;</failure>
+          </testcase>
+        </testsuite>""",
+        encoding="utf-8",
+    )
+
+    unit = load_results(tmp_path)[0]
+
+    assert unit.status == "Invalid report"
+    assert unit.parse_error
+    assert unit.cases == []
+
+
 def test_workbook_contains_only_collected_test_cases(tmp_path):
     (tmp_path / "unit.xml").write_text(
         """<testsuite tests="1" failures="0" skipped="0">

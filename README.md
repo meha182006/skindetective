@@ -57,8 +57,9 @@ flowchart LR
     load --> summary
 ```
 
-The separate vulnerability scan workflow is intentionally unchanged. Test counts
-and outcomes are generated from each run rather than prefilled estimates.
+The separate vulnerability scan in `.github/workflows/vulnerability-scan.yml`
+runs Bandit and audits both application and test dependencies. Test counts and
+outcomes are generated from each run rather than prefilled estimates.
 
 ### Running Tests Locally
 

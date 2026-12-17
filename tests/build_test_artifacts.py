@@ -4,10 +4,11 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from defusedxml import ElementTree as ET
+from defusedxml.common import DefusedXmlException
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -147,7 +148,7 @@ def load_results(reports_dir: Path) -> list[SuiteResult]:
                     duration=_duration(testcase),
                     details=_failure_details(testcase),
                 ))
-        except (ET.ParseError, OSError) as exc:
+        except (ET.ParseError, DefusedXmlException, OSError) as exc:
             result.parse_error = str(exc)
         if suite.key == "load":
             metrics_path = reports_dir / "load-summary.json"

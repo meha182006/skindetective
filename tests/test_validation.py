@@ -15,7 +15,7 @@ os.environ["SKINAPP_DB_URI"] = f"sqlite:///{_TEST_DB}"
 os.environ.setdefault("SKINAPP_SECRET_KEY", "pytest-secret-key")
 
 import pytest  # noqa: E402
-from app import Analysis, User, db
+from app import Analysis, User, db, model
 from app import app as _flask_app
 from werkzeug.security import generate_password_hash
 
@@ -87,6 +87,11 @@ def test_index_public(client):
 def test_library_public(client):
     r = client.get("/library")
     assert r.status_code == 200 and b"Melanoma" in r.data
+
+
+def test_classifier_has_expected_input_and_class_outputs():
+    assert model.input_shape == (None, 224, 224, 3)
+    assert model.output_shape == (None, 9)
 
 
 def test_library_detail_and_404(client):
