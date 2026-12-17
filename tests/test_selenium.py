@@ -57,23 +57,37 @@ def _wait_for_server(timeout=300.0) -> bool:
 
 @pytest.fixture(scope="module")
 def driver():
-    if _server_proc is None:
-        _start_server()
-    if not _wait_for_server():
-        pytest.fail("Flask test server never became reachable")
+    global _server_proc
+    drv = None
+    try:
+        if _server_proc is None:
+            _start_server()
+        if not _wait_for_server():
+            pytest.fail("Flask test server never became reachable")
 
-    options = Options()
-    options.add_argument("--headless")
-    options.add_argument("--no-sandbox")
-    options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--disable-gpu")
-    options.add_argument("--window-size=1280,900")
-    drv = webdriver.Chrome(options=options)
-    drv.implicitly_wait(10)
-    yield drv
-    drv.quit()
-    if _server_proc is not None:
-        _server_proc.terminate()
+        options = Options()
+        options.add_argument("--headless")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--window-size=1280,900")
+        drv = webdriver.Chrome(options=options)
+        drv.implicitly_wait(10)
+        yield drv
+    finally:
+        try:
+            if drv is not None:
+                drv.quit()
+        finally:
+            if _server_proc is not None:
+                if _server_proc.poll() is None:
+                    _server_proc.terminate()
+                try:
+                    _server_proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    _server_proc.kill()
+                    _server_proc.wait()
+                _server_proc = None
 
 
 def _wait_text(driver, text: str, timeout=15) -> None:

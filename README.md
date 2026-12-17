@@ -28,7 +28,7 @@ Flask + TensorFlow application for skin disease classification with explainable 
 - pip
 
 ### Installation
-```bash
+```powershell
 pip install -r requirements.txt
 ```
 
@@ -40,52 +40,63 @@ Then open http://127.0.0.1:5000
 
 ## Testing
 
-### Test Suite Overview
+### Test workflow
 
-| Test Type | Count | Description |
-|-----------|-------|-------------|
-| Unit Tests | 100 | Pure helper functions (preprocessing, quality checks, chatbot, disease library) |
-| Validation Tests | 100 | API contracts, auth, input validation, privacy rules |
-| Vulnerability Tests | 55 | Bandit SAST scan + pip-audit dependency security |
-| Load Tests | 50 | Concurrent request testing (8 threads, 160 requests) |
-| Selenium Tests | 80 | End-to-end UI testing with headless Chrome |
-| **Total** | **385** | Comprehensive test coverage |
+The non-vulnerability test suites run together in `.github/workflows/test-suite.yml`.
+GitHub Actions displays this dependency graph for each run:
+
+```mermaid
+flowchart LR
+    setup["Setup / Preflight"] --> unit["Unit Tests"]
+    setup --> validation["Validation / API Tests"]
+    setup --> selenium["Selenium Web Tests"]
+    setup --> load["Load / Performance Tests"]
+    unit --> summary["Test Summary"]
+    validation --> summary
+    selenium --> summary
+    load --> summary
+```
+
+The separate vulnerability scan workflow is intentionally unchanged. Test counts
+and outcomes are generated from each run rather than prefilled estimates.
 
 ### Running Tests Locally
 
-```bash
-# Unit tests (lightweight, no TF/Flask)
-pytest tests/test_unit.py -v
+```powershell
+# Unit tests and report-generation checks
+python -m pip install -r requirements-test.txt pillow numpy opencv-python-headless
+python -m pytest tests/test_unit.py tests/test_reporting.py tests/test_load.py \
+  -k "not test_load_within_limits" -v
 
 # Validation tests (requires TensorFlow)
-pytest tests/test_validation.py -v
+python -m pip install -r requirements.txt -r requirements-test.txt
+python -m pytest tests/test_validation.py -v
 
-# Load test (requires server running on port 5055)
-python tests/ci_server.py &
-pytest tests/test_load.py -v -s
+# Load tests: in PowerShell, start an isolated SQLite-backed server
+$env:PORT = "5055"
+$env:SKINAPP_DB_URI = "sqlite:///./skinapp-load.db"
+$env:SKINAPP_SECRET_KEY = "local-load-test"
+python tests/ci_server.py
+# In a second PowerShell terminal:
+$env:LOAD_TEST_BASE = "http://127.0.0.1:5055"
+$env:LOAD_TEST_REPORT = "test-results/load-summary.json"
+python -m pytest tests/test_load.py -v -s
 
 # Selenium tests (requires Chrome)
-pytest tests/test_selenium.py -v -s
+python -m pytest tests/test_selenium.py -v
 ```
 
-### GitHub Actions
-
-The repository includes 5 CI workflows in `.github/workflows/`:
-
-1. **unit-tests.yml** - Fast unit tests (Python 3.12)
-2. **validation-tests.yml** - API validation with SQLite DB
-3. **vulnerability-scan.yml** - Bandit SAST + pip-audit
-4. **load-test.yml** - Load testing with concurrent requests
-5. **selenium-tests.yml** - Headless Chrome UI tests
-
-All workflows run automatically on push to `main` branch.
+The `Test Summary` job publishes per-suite JUnit reports, load metrics, and a
+combined workbook as the `consolidated-test-summary` Actions artifact. The
+workbook contains only tests found in JUnit reports. Missing reports and
+unexecuted suites are marked **Not run**, never passed by default.
 
 ## Test Case Documentation
 
-Comprehensive test case tracking is available in:
-- **Excel Sheet**: `Test_Cases_SkinDetective.xlsx` (385 test cases)
-  - Columns: Test ID, Category, Test Case Name, Description, Status, Priority
-  - Summary sheet with category breakdown
+`Test_Cases_SkinDetective.xlsx` is generated from real JUnit results. It has a
+Summary sheet and separate Unit, Validation/API, Selenium, and Load/Performance
+sheets. Download it from the `consolidated-test-summary` artifact on a GitHub
+Actions run.
 
 ## Project Structure
 
@@ -102,7 +113,9 @@ Comprehensive test case tracking is available in:
 │   ├── test_unit.py           # Unit tests (27 tests)
 │   ├── test_validation.py     # API validation tests (29 tests)
 │   ├── test_load.py           # Load testing
-│   └── test_selenium.py       # Selenium UI tests
+│   ├── test_selenium.py       # Selenium UI tests
+│   ├── test_reporting.py      # JUnit / workbook artifact tests
+│   └── build_test_artifacts.py # Summary and test-case workbook generator
 ├── ai/
 │   ├── grad_cam.py            # Grad-CAM heatmap generation
 │   ├── preprocess.py          # Image preprocessing

@@ -7,12 +7,14 @@ Or via pytest:   pytest tests/test_load.py
 """
 from __future__ import annotations
 
+import json
 import os
 import statistics
 import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 import requests
@@ -71,21 +73,11 @@ def _worker(worker_id: int) -> list[tuple[int, float, str]]:
     return results
 
 
-def run_load_test() -> dict:
-    if not _wait_for_server():
-        raise RuntimeError(f"server at {BASE} never became reachable")
-
-    all_results: list[tuple[int, float, str]] = []
-    with ThreadPoolExecutor(max_workers=THREADS) as pool:
-        for batch in pool.map(_worker, range(THREADS)):
-            all_results.extend(batch)
-
+def summarize_results(all_results: list[tuple[int, float, str]], wall_seconds: float) -> dict:
     latencies = sorted(ms for _, ms, _ in all_results)
-    errors = [r for r in all_results if r[0] != 200]
+    errors = [result for result in all_results if result[0] != 200]
     total = len(all_results)
-    duration = sum(ms for _, ms, _ in all_results) / 1000.0
-
-    summary = {
+    return {
         "total_requests": total,
         "errors": len(errors),
         "error_rate": len(errors) / total if total else 1.0,
@@ -93,10 +85,39 @@ def run_load_test() -> dict:
         "p50_ms": latencies[len(latencies) // 2] if latencies else 0,
         "p95_ms": latencies[int(len(latencies) * 0.95)] if latencies else 0,
         "max_ms": latencies[-1] if latencies else 0,
-        "wall_seconds": duration,
+        "wall_seconds": wall_seconds,
+        "requests_per_second": total / wall_seconds if wall_seconds > 0 else 0,
         "error_samples": errors[:10],
     }
+
+
+def run_load_test() -> dict:
+    if not _wait_for_server():
+        raise RuntimeError(f"server at {BASE} never became reachable")
+
+    all_results: list[tuple[int, float, str]] = []
+    started = time.perf_counter()
+    with ThreadPoolExecutor(max_workers=THREADS) as pool:
+        for batch in pool.map(_worker, range(THREADS)):
+            all_results.extend(batch)
+
+    summary = summarize_results(all_results, time.perf_counter() - started)
+    report_path = os.environ.get("LOAD_TEST_REPORT")
+    if report_path:
+        path = Path(report_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
+
+
+def test_load_summary_uses_elapsed_wall_time():
+    summary = summarize_results(
+        [(200, 200.0, "/"), (200, 300.0, "/library")],
+        wall_seconds=0.25,
+    )
+
+    assert summary["wall_seconds"] == 0.25
+    assert summary["requests_per_second"] == 8.0
 
 
 def test_load_within_limits():
