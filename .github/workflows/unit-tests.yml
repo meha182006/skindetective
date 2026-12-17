@@ -13,11 +13,11 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
       # Unit tests only exercise ai/, services/ — no Flask app, DB or TF needed.
       - name: Install lightweight test deps
-        run: pip install pillow numpy opencv-python-headless pytest --upgrade
+        run: pip install pillow numpy opencv-python-headless pytest
 
       - name: Run unit tests
         run: pytest tests/test_unit.py -v --tb=short
