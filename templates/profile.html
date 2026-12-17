@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}User Profile{% endblock %}
+{% block page_crumb %}Account · Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel-card profile-card">
+      <div class="profile-avatar">{{ (current_user.full_name or current_user.email)[:1]|upper }}</div>
+      <h4 class="mt-3 mb-1">{{ current_user.full_name or 'Member' }}</h4>
+      <div class="text-muted">{{ current_user.email }}</div>
+      {% if current_user.is_admin %}<span class="badge badge-soft-info mt-2"><i class="bi bi-shield-check me-1"></i> Administrator</span>{% endif %}
+      <dl class="profile-meta">
+        <div><dt>Total analyses</dt><dd>{{ analyses_total }}</dd></div>
+        <div><dt>Member since</dt><dd>{{ member_since or '—' }}</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% if saved %}<div class="alert alert-success"><i class="bi bi-check-circle-fill me-2"></i>Changes saved successfully.</div>{% endif %}
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <div><h5 class="panel-title"><i class="bi bi-person-gear me-2 text-teal"></i>Personal details</h5></div>
+      </div>
+      <form method="post" class="row g-3">
+        <input type="hidden" name="action" value="profile">
+        <div class="col-md-8">
+          <label class="form-label fw-semibold">Full name</label>
+          <input type="text" class="form-control" name="full_name" value="{{ current_user.full_name or '' }}" minlength="2" required>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button class="btn btn-teal w-100" type="submit"><i class="bi bi-save me-1"></i> Save details</button>
+        </div>
+        <div class="col-12"><div class="form-text">Your email address ({{ current_user.email }}) is used as your login and cannot be changed here.</div></div>
+      </form>
+    </div>
+
+    <div class="panel-card mt-4">
+      <div class="panel-head">
+        <div><h5 class="panel-title"><i class="bi bi-shield-lock me-2 text-blue"></i>Change password</h5></div>
+      </div>
+      <form method="post" class="row g-3">
+        <input type="hidden" name="action" value="password">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Current password</label>
+          <input type="password" class="form-control" name="current_password" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">New password</label>
+          <input type="password" class="form-control" name="new_password" minlength="6" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Confirm new password</label>
+          <input type="password" class="form-control" name="confirm_password" minlength="6" required>
+        </div>
+        <div class="col-12"><button class="btn btn-blue" type="submit"><i class="bi bi-key me-1"></i> Update password</button></div>
+      </form>
+    </div>
+
+    <div class="panel-card mt-4">
+      <div class="panel-head"><div><h5 class="panel-title"><i class="bi bi-incognito me-2 text-teal"></i>Privacy</h5></div></div>
+      <ul class="side-list">
+        <li><i class="bi bi-lock-fill"></i> Uploaded images are stored privately and served only to your authenticated session.</li>
+        <li><i class="bi bi-eye-slash-fill"></i> Other users and the public cannot access your images or reports.</li>
+        <li><i class="bi bi-key-fill"></i> Passwords are stored as one-way secure hashes, never in plain text.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

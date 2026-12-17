@@ -1,0 +1,37 @@
+name: Load Test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+
+      - name: Start app server (SQLite, port 5055)
+        run: |
+          PORT=5055 python tests/ci_server.py > server.log 2>&1 &
+          echo "SERVER_PID=$!" >> $GITHUB_ENV
+
+      - name: Run load test
+        env:
+          LOAD_TEST_BASE: http://127.0.0.1:5055
+        run: pytest tests/test_load.py -v -s
+
+      - name: Upload server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-test-server-log
+          path: server.log

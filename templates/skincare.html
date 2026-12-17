@@ -1,0 +1,201 @@
+{% extends "public_base.html" %}
+{% block title %}Skin Care Information Centre{% endblock %}
+
+{% block content %}
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container text-center">
+    <span class="hero-badge"><i class="bi bi-heart-pulse"></i> Skin Health Education</span>
+    <h1 class="hero-title">Skin Care <span class="text-gradient">Information Centre</span></h1>
+    <p class="hero-lead mx-auto">Practical, plain-language guidance on the nine conditions our AI can detect, everyday skin hygiene, and simple morning and night routines that keep your skin healthy.</p>
+    <div class="hero-stats justify-content-center mt-4">
+      <div><strong>9</strong><span>Condition categories</span></div>
+      <div><strong>6</strong><span>Prevention tips</span></div>
+      <div><strong>2</strong><span>Daily routines</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 1: Skin disease categories ============ -->
+<section class="section container">
+  <div class="text-center section-head">
+    <span class="hero-badge"><i class="bi bi-journal-medical"></i> Category reference</span>
+    <h2 class="section-title">Skin Disease Categories</h2>
+    <p class="section-sub">Every condition the AI model can classify, grouped from mild and benign growths through to high-risk skin cancers.</p>
+  </div>
+  <div class="row g-4">
+    {% for label, entry in diseases.items() %}
+    <div class="col-md-6 col-lg-4">
+      <a class="skincare-card lift" href="{{ url_for('library_detail', slug=entry.slug) }}">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="skincare-icon"><i class="bi bi-activity"></i></div>
+          <span class="badge severity-badge tone-{{ entry.severity_color }}">{{ entry.severity_label }}</span>
+        </div>
+        <h5>{{ label }}</h5>
+        <p>{{ entry.summary }}</p>
+        <span class="link-more">Read the full library page <i class="bi bi-arrow-right ms-1"></i></span>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ============ SECTION 2: General prevention tips ============ -->
+<section class="section container">
+  <div class="text-center section-head">
+    <span class="hero-badge"><i class="bi bi-shield-check"></i> Prevention first</span>
+    <h2 class="section-title">General Prevention Tips</h2>
+    <p class="section-sub">Six habits that sharply reduce your lifetime risk of sun-related skin disease.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+      <div class="skincare-card lift">
+        <div class="skincare-icon blue"><i class="bi bi-brightness-high"></i></div>
+        <h5>Daily sunscreen</h5>
+        <p>Apply broad-spectrum SPF 30+ every morning, reapply every two hours outdoors, and use lip balm with SPF.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="skincare-card lift">
+        <div class="skincare-icon"><i class="bi bi-ui-radios"></i></div>
+        <h5>Avoid tanning beds</h5>
+        <p>Artificial UV radiation damages skin DNA just like the sun and raises melanoma risk at every age.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="skincare-card lift">
+        <div class="skincare-icon teal"><i class="bi bi-search"></i></div>
+        <h5>Monthly skin checks</h5>
+        <p>Scan your whole body once a month using the ABCDE rule, and photograph moles to compare changes over time.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="skincare-card lift">
+        <div class="skincare-icon blue"><i class="bi bi-umbrella"></i></div>
+        <h5>Seek shade at peak hours</h5>
+        <p>Stay out of direct sun between 11am and 3pm, and wear a wide-brimmed hat, sunglasses and long sleeves.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="skincare-card lift">
+        <div class="skincare-icon"><i class="bi bi-droplet-half"></i></div>
+        <h5>Stay hydrated</h5>
+        <p>Drink water through the day and keep skin moisturised — dry, cracked skin is more prone to irritation.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="skincare-card lift">
+        <div class="skincare-icon teal"><i class="bi bi-person-badge"></i></div>
+        <h5>Annual dermatologist visit</h5>
+        <p>Have a professional full-body review once a year, sooner if you have many moles or a family history.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 3: Basic skin hygiene ============ -->
+<section class="section container">
+  <div class="text-center section-head">
+    <span class="hero-badge"><i class="bi bi-droplet"></i> Foundations</span>
+    <h2 class="section-title">Basic Skin Hygiene</h2>
+    <p class="section-sub">Four steps that keep skin clean without stripping away its natural barrier.</p>
+  </div>
+  <ol class="skincare-steps">
+    <li>
+      <div>
+        <strong>Wash gently, twice a day</strong>
+        <span>Use lukewarm water and a mild, fragrance-free cleanser — hot water and harsh soaps damage the skin barrier.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Pat dry, never rub</strong>
+        <span>Blot skin with a clean towel and leave it slightly damp so moisturiser absorbs better.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Moisturise immediately</strong>
+        <span>Apply a suitable moisturiser within a minute of washing to lock water into the skin surface.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Keep hands and tools clean</strong>
+        <span>Wash hands before touching your face, replace towels often, and clean phone screens that rest against your cheek.</span>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ SECTION 4: Morning routine ============ -->
+<section class="section container">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-4">
+      <span class="hero-badge"><i class="bi bi-sunrise"></i> Daytime defence</span>
+      <h2 class="skincare-section-title mt-2">Morning Skin Care Routine</h2>
+      <p class="skincare-section-sub">A short routine focused on protection — the morning is about defending skin from UV and pollution for the day ahead.</p>
+    </div>
+    <div class="col-lg-8">
+      <ol class="skincare-steps">
+        <li>
+          <i class="bi bi-droplet step-icon"></i>
+          <div><strong>Cleanse</strong><span>Rinse with lukewarm water or a gentle cleanser to remove overnight oil build-up.</span></div>
+        </li>
+        <li>
+          <i class="bi bi-eyedropper step-icon"></i>
+          <div><strong>Treat (optional)</strong><span>Apply a lightweight vitamin C serum to help protect against free-radical damage.</span></div>
+        </li>
+        <li>
+          <i class="bi bi-moisture step-icon"></i>
+          <div><strong>Moisturise</strong><span>Seal in hydration with a day cream suited to your skin type.</span></div>
+        </li>
+        <li>
+          <i class="bi bi-brightness-high step-icon"></i>
+          <div><strong>Protect with SPF</strong><span>Finish with broad-spectrum sunscreen SPF 30+ on all exposed skin, even indoors near windows.</span></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 5: Night routine ============ -->
+<section class="section container">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-4">
+      <span class="hero-badge"><i class="bi bi-moon-stars"></i> Overnight repair</span>
+      <h2 class="skincare-section-title mt-2">Night Skin Care Routine</h2>
+      <p class="skincare-section-sub">The evening routine removes the day's buildup and supports the skin's natural overnight repair cycle.</p>
+    </div>
+    <div class="col-lg-8">
+      <ol class="skincare-steps">
+        <li>
+          <i class="bi bi-mask step-icon"></i>
+          <div><strong>Remove sunscreen and makeup</strong><span>Use a gentle cleansing balm or micellar water first so pores are clear.</span></div>
+        </li>
+        <li>
+          <i class="bi bi-droplet step-icon"></i>
+          <div><strong>Cleanse properly</strong><span>Wash with a mild cleanser to remove sweat, dust and leftover product.</span></div>
+        </li>
+        <li>
+          <i class="bi bi-stars step-icon"></i>
+          <div><strong>Treat while you sleep</strong><span>Apply active treatments (retinol or exfoliating acids) only as advised by a professional.</span></div>
+        </li>
+        <li>
+          <i class="bi bi-moisture step-icon"></i>
+          <div><strong>Hydrate and repair</strong><span>Finish with a richer night moisturiser to support overnight barrier repair.</span></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Disclaimer ============ -->
+<section class="disclaimer-strip">
+  <div class="container d-flex align-items-center gap-3">
+    <i class="bi bi-shield-exclamation fs-2"></i>
+    <div><strong>Important:</strong> {{ disclaimer }}</div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Scan History{% endblock %}
+{% block page_title %}Scan History{% endblock %}
+{% block page_crumb %}History · Saved reports{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+  <div class="panel-head">
+    <div><h5 class="panel-title"><i class="bi bi-clock-history me-2 text-blue"></i>Your analysis history</h5>
+      <div class="panel-sub">Every saved scan is private to your account and exportable as PDF</div></div>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('detect_page') }}"><i class="bi bi-plus-lg me-1"></i> New analysis</a>
+  </div>
+
+  {% if analyses %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 history-table">
+      <thead>
+        <tr><th>Image</th><th>Predicted disease</th><th>Confidence</th><th>Date</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for a in analyses %}
+        <tr class="history-row">
+          <td><img class="history-thumb" src="{{ url_for('analysis_image', analysis_id=a.id) }}" alt="Analysis thumbnail"></td>
+          <td>
+            <strong>{{ a.predicted_class }}</strong>
+            <div class="text-muted small">{{ a.severity_label or '' }}</div>
+          </td>
+          <td>
+            <div class="top3-bar small-bar"><span style="width: {{ (a.confidence * 100)|round(1) }}%"></span></div>
+            <div class="small text-muted">{{ (a.confidence * 100)|round(1) }}%</div>
+          </td>
+          <td>{{ a.created_at }}</td>
+          <td class="text-end action-cell">
+            <a class="btn btn-sm btn-outline-blue" href="{{ url_for('result_page', analysis_id=a.id) }}" title="View result">
+              <i class="bi bi-eye"></i> View Result
+            </a>
+            <a class="btn btn-sm btn-outline-purple" href="{{ url_for('analysis_pdf', analysis_id=a.id) }}" title="Download PDF report">
+              <i class="bi bi-file-earmark-pdf"></i> PDF
+            </a>
+            <form class="d-inline" method="POST"
+                  action="{{ url_for('delete_analysis', analysis_id=a.id) }}"
+                  onsubmit="return confirm('Delete this analysis permanently?');">
+              <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete this analysis">
+                <i class="bi bi-trash3"></i> Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-inbox display-4"></i>
+    <h6>No analyses yet</h6>
+    <p class="text-muted">Upload your first lesion image to start building your scan history.</p>
+    <a class="btn btn-teal" href="{{ url_for('detect_page') }}"><i class="bi bi-magic me-1"></i> Run your first analysis</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="disclaimer-inline mt-4">
+  <i class="bi bi-shield-exclamation"></i>
+  Educational records only — analysis history is not a medical record and never replaces professional advice.
+</div>
+{% endblock %}

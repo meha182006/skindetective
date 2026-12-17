@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}AI Skin Assistant{% endblock %}
+{% block page_title %}AI Skin Health Assistant{% endblock %}
+{% block page_crumb %}Insights · Educational chatbot{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel-card chat-panel">
+      <div class="chat-header">
+        <div class="chat-bot-avatar"><i class="bi bi-robot"></i></div>
+        <div>
+          <div class="chat-title">DermaVision Assistant</div>
+          <div class="chat-sub"><span class="online-dot"></span> Online · Educational mode</div>
+        </div>
+      </div>
+
+      <div class="chat-window" id="chatWindow">
+        <div class="chat-msg bot">
+          <div class="bubble">Hello! I am your AI skin-health educational assistant. Ask me about skin conditions, sun protection, the ABCDE mole rule, or how to use the AI detection feature.</div>
+        </div>
+      </div>
+
+      <div class="chat-suggestions" id="chatSuggestions">
+        <button class="suggestion-chip" data-q="How can I prevent skin cancer?">How can I prevent skin cancer?</button>
+        <button class="suggestion-chip" data-q="What is the ABCDE rule?">What is the ABCDE rule?</button>
+        <button class="suggestion-chip" data-q="Tell me about melanoma">Tell me about melanoma</button>
+        <button class="suggestion-chip" data-q="How do I analyse an image?">How do I analyse an image?</button>
+      </div>
+
+      <form class="chat-input" id="chatForm" autocomplete="off">
+        <input type="text" id="chatInput" class="form-control" placeholder="Ask a skin-health question…" maxlength="1000">
+        <button class="btn btn-teal px-3" type="submit" id="chatSend"><i class="bi bi-send-fill"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel-card">
+      <h5 class="panel-title"><i class="bi bi-info-circle me-2 text-blue"></i>What can I ask?</h5>
+      <ul class="side-list">
+        <li><i class="bi bi-dash-circle"></i> Any of the nine conditions in the library (melanoma, nevus, BCC, SCC…)</li>
+        <li><i class="bi bi-dash-circle"></i> Sun protection and skin cancer prevention</li>
+        <li><i class="bi bi-dash-circle"></i> The ABCDE rule for mole warning signs</li>
+        <li><i class="bi bi-dash-circle"></i> When to see a dermatologist</li>
+        <li><i class="bi bi-dash-circle"></i> How to use the AI detection page</li>
+        <li><i class="bi bi-dash-circle"></i> Privacy of your uploaded images</li>
+      </ul>
+    </div>
+    <div class="disclaimer-inline mt-4">
+      <i class="bi bi-shield-exclamation"></i>
+      The assistant provides educational information only. It cannot diagnose conditions and never replaces professional medical advice.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

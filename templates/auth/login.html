@@ -1,0 +1,43 @@
+{% extends "public_base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="row justify-content-center align-items-center g-5">
+      <div class="col-lg-6 d-none d-lg-block">
+        <h2 class="section-title text-start">Welcome back to smarter skin health</h2>
+        <p class="section-sub text-start">Your analyses, Grad-CAM heatmaps and PDF reports are waiting — all privately stored under your account.</p>
+        <ul class="auth-points">
+          <li><i class="bi bi-check-circle-fill"></i> Explainable AI predictions with confidence scores</li>
+          <li><i class="bi bi-check-circle-fill"></i> Private per-user image storage</li>
+          <li><i class="bi bi-check-circle-fill"></i> History, comparison and downloadable reports</li>
+        </ul>
+      </div>
+      <div class="col-md-8 col-lg-5">
+        <div class="auth-card">
+          <div class="auth-icon"><i class="bi bi-person-lock"></i></div>
+          <h3 class="auth-title">Sign in</h3>
+          <p class="auth-sub">Access your skin health dashboard</p>
+
+          {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+
+          <form method="post" action="{{ url_for('login_page') }}">
+            <div class="form-floating mb-3">
+              <input type="email" class="form-control" id="email" name="email" placeholder="Email" required>
+              <label for="email">Email address</label>
+            </div>
+            <div class="form-floating mb-4">
+              <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+              <label for="password">Password</label>
+            </div>
+            <button class="btn btn-teal w-100 btn-lg" type="submit"><i class="bi bi-box-arrow-in-right me-2"></i>Login</button>
+          </form>
+
+          <div class="auth-swap">New here? <a href="{{ url_for('register_page') }}">Create an account</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

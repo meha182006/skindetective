@@ -1,0 +1,41 @@
+{% extends "public_base.html" %}
+{% block title %}{{ label }}{% endblock %}
+
+{% block content %}
+<section class="section container">
+  <a class="btn btn-outline-blue btn-sm mb-4" href="{{ url_for('library') }}"><i class="bi bi-arrow-left me-1"></i> Back to library</a>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <h2 class="detail-title mb-0">{{ label }}</h2>
+          <span class="badge severity-badge tone-{{ disease.severity_color }}">{{ disease.severity_label }} · {{ disease.severity }}</span>
+        </div>
+        {% if disease.also_called %}<div class="detail-aliases">Also called: {{ disease.also_called|join(', ') }}</div>{% endif %}
+        <p class="detail-summary">{{ disease.summary }}</p>
+
+        <div class="detail-section"><h5><i class="bi bi-list-check me-2"></i>Common signs</h5><ul>{% for s in disease.signs %}<li>{{ s }}</li>{% endfor %}</ul></div>
+        <div class="detail-section"><h5><i class="bi bi-question-circle me-2"></i>Possible causes</h5><ul>{% for s in disease.causes %}<li>{{ s }}</li>{% endfor %}</ul></div>
+        <div class="detail-section"><h5><i class="bi bi-geo-alt me-2"></i>Commonly affected areas</h5><ul>{% for s in disease.affected_areas %}<li>{{ s }}</li>{% endfor %}</ul></div>
+        <div class="detail-section"><h5><i class="bi bi-shield-check me-2"></i>Prevention tips</h5><ul>{% for s in disease.prevention %}<li>{{ s }}</li>{% endfor %}</ul></div>
+        <div class="detail-section"><h5><i class="bi bi-exposure me-2"></i>Risk factors</h5><ul>{% for s in disease.risk_factors %}<li>{{ s }}</li>{% endfor %}</ul></div>
+        <div class="detail-section"><h5><i class="bi bi-heart-pulse me-2"></i>Self-care guidance</h5><ul>{% for s in disease.self_care %}<li>{{ s }}</li>{% endfor %}</ul></div>
+        <div class="detail-section"><h5><i class="bi bi-calendar2-week me-2"></i>See a doctor if</h5><ul>{% for s in disease.see_doctor_if %}<li>{{ s }}</li>{% endfor %}</ul></div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel-card related-card">
+        <h5 class="panel-title mb-3"><i class="bi bi-collection me-2"></i>All conditions</h5>
+        {% for other_label, entry in diseases.items() %}
+        <a class="related-link {% if other_label == label %}active{% endif %}" href="{{ url_for('library_detail', slug=entry.slug) }}">
+          <i class="bi bi-activity"></i> {{ other_label }}
+        </a>
+        {% endfor %}
+      </div>
+      <div class="disclaimer-inline mt-4"><i class="bi bi-shield-exclamation"></i> Educational information only — always confirm concerns with a dermatologist.</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

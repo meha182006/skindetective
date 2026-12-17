@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Compare Images{% endblock %}
+{% block page_title %}Compare Images{% endblock %}
+{% block page_crumb %}Detection · Comparison{% endblock %}
+
+{% block content %}
+
+<!-- Compare from history -->
+<div class="panel-card">
+  <div class="panel-head">
+    <div><h5 class="panel-title"><i class="bi bi-clock-history me-2 text-blue"></i>Compare from history</h5>
+      <div class="panel-sub">Select two of your saved scans to compare them side by side</div></div>
+  </div>
+  <form method="get" action="{{ url_for('compare') }}" class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label fw-semibold">Earlier report</label>
+      <select class="form-select" name="a">
+        <option value="">— Select analysis A —</option>
+        {% for a in analyses %}
+        <option value="{{ a.id }}" {% if left and left.id == a.id %}selected{% endif %}>#{{ a.id }} · {{ a.predicted_class }} · {{ a.created_at }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label fw-semibold">Later report</label>
+      <select class="form-select" name="b">
+        <option value="">— Select analysis B —</option>
+        {% for a in analyses %}
+        <option value="{{ a.id }}" {% if right and right.id == a.id %}selected{% endif %}>#{{ a.id }} · {{ a.predicted_class }} · {{ a.created_at }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-purple w-100" type="submit"><i class="bi bi-display me-1"></i> Compare</button></div>
+  </form>
+</div>
+
+{% if left and right %}
+<div class="alert alert-info mt-4 d-flex align-items-center gap-2">
+  <i class="bi bi-clipboard2-data fs-5"></i>
+  <div>
+    Confidence change from report B to report A:
+    <strong class="{{ 'text-success' if delta and delta > 0 else 'text-danger' if delta and delta < 0 else '' }}">
+      {{ delta|default(0) }} percentage points
+    </strong>
+    {% if left.predicted_class != right.predicted_class %} · The predicted class changed between these two analyses.{% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Fresh dual upload -->
+<div class="panel-card mt-4">
+  <div class="panel-head">
+    <div><h5 class="panel-title"><i class="bi bi-layout-split me-2 text-purple"></i>Compare two new images</h5>
+      <div class="panel-sub">Upload a fresh pair of lesion photos — both are analysed by the AI and shown side by side</div></div>
+    <span class="pill pill-purple"><i class="bi bi-cloud-arrow-up"></i> Dual upload</span>
+  </div>
+
+  <form id="compareForm" class="row g-4" novalidate>
+    <div class="col-lg-6">
+      <div class="panel-card compare-card h-100">
+        <span class="pill pill-blue mb-2"><i class="bi bi-1-circle"></i> Image A</span>
+        <div id="dropZoneA" class="dropzone compare-dropzone">
+          <i class="bi bi-image display-6"></i>
+          <div class="dz-title">Drag &amp; drop Image A</div>
+          <div class="dz-sub">or click to browse · JPG / PNG · max 8 MB</div>
+          <input type="file" id="fileInputA" accept=".jpg,.jpeg,.png" hidden>
+        </div>
+        <div id="previewWrapA" class="preview-wrap d-none">
+          <img id="previewA" class="preview-img" alt="Image A preview">
+          <div class="quality-row" id="qualityA"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="panel-card compare-card h-100">
+        <span class="pill pill-purple mb-2"><i class="bi bi-2-circle"></i> Image B</span>
+        <div id="dropZoneB" class="dropzone compare-dropzone">
+          <i class="bi bi-image display-6"></i>
+          <div class="dz-title">Drag &amp; drop Image B</div>
+          <div class="dz-sub">or click to browse · JPG / PNG · max 8 MB</div>
+          <input type="file" id="fileInputB" accept=".jpg,.jpeg,.png" hidden>
+        </div>
+        <div id="previewWrapB" class="preview-wrap d-none">
+          <img id="previewB" class="preview-img" alt="Image B preview">
+          <div class="quality-row" id="qualityB"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="compareError" class="alert alert-danger d-none col-12"></div>
+
+    <div class="col-12 text-center">
+      <button class="btn btn-primary btn-lg px-5" type="submit" id="compareBtn" disabled>
+        <i class="bi bi-layout-split me-2"></i>Compare Both
+      </button>
+      <div id="compareProgress" class="analysis-progress justify-content-center d-none">
+        <div class="spinner-grow spinner-grow-sm" role="status"></div>
+        <span>Analysing both images with the AI model…</span>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Side-by-side results: from history -->
+{% if left or right %}
+<div class="row g-4 mt-2">
+  <div class="col-lg-6">
+    {% if left %}
+    <div class="panel-card compare-card">
+      <span class="pill pill-blue mb-2">Report A · #{{ left.id }}</span>
+      <img class="compare-img" src="{{ url_for('analysis_image', analysis_id=left.id) }}" alt="Analysis A image">
+      <div class="compare-class">{{ left.predicted_class }}</div>
+      <div class="compare-conf">{{ (left.confidence * 100)|round(1) }}% confidence</div>
+      <span class="badge severity-badge tone-{{ left.severity_color or 'info' }} my-1">{{ left.severity_label or 'Information' }}</span>
+      <div class="text-muted small">{{ left.created_at }}</div>
+      <div class="d-flex gap-2 mt-3 justify-content-center">
+        <a class="btn btn-sm btn-outline-blue" href="{{ url_for('result_page', analysis_id=left.id) }}">Open result</a>
+        <a class="btn btn-sm btn-outline-purple" href="{{ url_for('analysis_pdf', analysis_id=left.id) }}">PDF</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-6">
+    {% if right %}
+    <div class="panel-card compare-card">
+      <span class="pill pill-purple mb-2">Report B · #{{ right.id }}</span>
+      <img class="compare-img" src="{{ url_for('analysis_image', analysis_id=right.id) }}" alt="Analysis B image">
+      <div class="compare-class">{{ right.predicted_class }}</div>
+      <div class="compare-conf">{{ (right.confidence * 100)|round(1) }}% confidence</div>
+      <span class="badge severity-badge tone-{{ right.severity_color or 'info' }} my-1">{{ right.severity_label or 'Information' }}</span>
+      <div class="text-muted small">{{ right.created_at }}</div>
+      <div class="d-flex gap-2 mt-3 justify-content-center">
+        <a class="btn btn-sm btn-outline-blue" href="{{ url_for('result_page', analysis_id=right.id) }}">Open result</a>
+        <a class="btn btn-sm btn-outline-purple" href="{{ url_for('analysis_pdf', analysis_id=right.id) }}">PDF</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Side-by-side results: fresh uploads (filled by compare.js) -->
+<div class="row g-4 mt-2 d-none" id="uploadResultsRow">
+  <div class="col-lg-6">
+    <div class="panel-card compare-card" id="resultCardA" hidden></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel-card compare-card" id="resultCardB" hidden></div>
+  </div>
+</div>
+
+<div class="disclaimer-inline mt-4">
+  <i class="bi bi-shield-exclamation"></i>
+  Comparison output is educational only — tracking changes between two images never replaces a dermatologist assessment.
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/compare.js') }}"></script>
+{% endblock %}

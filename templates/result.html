@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Analysis Result{% endblock %}
+{% block page_title %}Prediction Result{% endblock %}
+{% block page_crumb %}Detection · Result{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+
+    {% if analysis.is_uncertain %}
+    <div class="alert alert-warning d-flex align-items-center gap-2 mb-4">
+      <i class="bi bi-exclamation-triangle-fill fs-5 flex-none"></i>
+      <span><strong>Low confidence.</strong> Result is inconclusive — please consult a dermatologist.</span>
+    </div>
+    {% endif %}
+
+    <div class="result-simple-card">
+
+      <!-- 2. Confidence ring -->
+      <div class="rsc-ring-wrap">
+        <div class="rsc-ring" style="--p: {{ (analysis.confidence * 100)|round(1) }};"></div>
+        <div class="rsc-ring-inner">
+          <strong>{{ (analysis.confidence * 100)|round(1) }}%</strong>
+          <span>AI Confidence</span>
+        </div>
+      </div>
+
+      <!-- 1. Disease name -->
+      <h2 class="rsc-name">{{ analysis.predicted_class }}</h2>
+
+      <!-- 3. Severity badge -->
+      <div class="mb-2">
+        <div class="rsc-severity-label mb-1">Clinical Severity Category</div>
+        <span class="badge severity-badge tone-{{ analysis.severity_color or 'info' }}">
+          {% if analysis.severity_label == 'High Risk' %}<i class="bi bi-exclamation-octagon-fill me-1"></i>
+          {% elif analysis.severity_label == 'Moderate' %}<i class="bi bi-exclamation-triangle-fill me-1"></i>
+          {% else %}<i class="bi bi-check-circle-fill me-1"></i>{% endif %}
+          {{ analysis.severity_label or 'Information' }}
+        </span>
+      </div>
+      <p class="rsc-note mb-3">Severity is based on the disease type, not the confidence score.</p>
+
+      <!-- 4. Disease description -->
+      <p class="rsc-desc">{{ analysis.summary or 'No description available.' }}</p>
+
+      <!-- 5. Common symptoms -->
+      {% if analysis.signs %}
+      <div class="rsc-section">
+        <h6><i class="bi bi-list-check me-2"></i>Common Symptoms &amp; Signs</h6>
+        <ul class="rsc-list">
+          {% for s in analysis.signs %}
+          <li><i class="bi bi-dash-circle"></i><span>{{ s }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- 6. Possible causes -->
+      {% if analysis.causes %}
+      <div class="rsc-section">
+        <h6><i class="bi bi-question-circle me-2"></i>Possible Causes</h6>
+        <ul class="rsc-list">
+          {% for c in analysis.causes %}
+          <li><i class="bi bi-arrow-return-right"></i><span>{{ c }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- 7. Commonly affected areas -->
+      {% if analysis.affected_areas %}
+      <div class="rsc-section">
+        <h6><i class="bi bi-geo-alt me-2"></i>Commonly Affected Areas</h6>
+        <div>
+          {% for area in analysis.affected_areas %}
+          <span class="area-pill"><i class="bi bi-pin-angle"></i>{{ area }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- 8. Prevention tips -->
+      {% if analysis.prevention %}
+      <div class="rsc-section">
+        <h6><i class="bi bi-shield-check me-2"></i>Prevention Tips</h6>
+        <ul class="rsc-list">
+          {% for p in analysis.prevention %}
+          <li><i class="bi bi-check2-circle"></i><span>{{ p }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- 9 + 10. Actions -->
+      <div class="rsc-actions mt-4">
+        <a class="btn btn-primary px-4" href="{{ url_for('analysis_pdf', analysis_id=analysis.id) }}">
+          <i class="bi bi-file-earmark-pdf me-2"></i>Download PDF Report
+        </a>
+        <a class="btn btn-teal px-4" href="{{ url_for('detect_page') }}">
+          <i class="bi bi-plus-lg me-2"></i>New Analysis
+        </a>
+      </div>
+
+    </div><!-- /result-simple-card -->
+
+    <!-- 11. Disclaimer -->
+    <p class="text-center text-muted small mt-3">
+      <i class="bi bi-shield-exclamation me-1"></i>
+      Educational use only — not a medical diagnosis. Consult a dermatologist for any skin concern.
+    </p>
+
+  </div>
+</div>
+{% endblock %}

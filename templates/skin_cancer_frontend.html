@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skin Cancer Classifier</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+    font-family:'Poppins',sans-serif;
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    background:linear-gradient(120deg,#fceabb,#f8b500); /* warm golden default */
+    transition: background 1s ease;
+}
+body.logged-in{
+    background:linear-gradient(120deg,#fbd3e9,#bb377d); /* soft peach → rose */
+}
+.card{
+    background:rgba(0,0,0,0.4);
+    backdrop-filter:blur(15px);
+    border-radius:25px;
+    padding:40px;
+    width:420px;
+    text-align:center;
+    color:white;
+    transition: all 0.5s ease;
+}
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:10px;
+    border:none;
+}
+button{
+    padding:10px 15px;
+    margin:6px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+}
+.primary{background:#ff4c5b;color:white;}
+.secondary{background:#1db2c3;color:white;}
+.gray{background:#5a6072;color:white;}
+.hidden{display:none;}
+#preview{
+    margin-top:15px;
+    max-width:100%;
+    border-radius:15px;
+}
+#resultBox{
+    margin-top:15px;
+    padding:15px;
+    border-radius:15px;
+    background:rgba(0,0,0,0.4);
+}
+.message{
+    margin-top:10px;
+    font-weight:600;
+    color:#ffd700;
+    animation: fadeIn 1s ease;
+}
+@keyframes fadeIn {
+    from {opacity:0;}
+    to {opacity:1;}
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+
+<!-- LOGIN -->
+<div id="loginSection">
+    <h2>Login</h2>
+    <input type="email" id="loginEmail" placeholder="Email">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <button class="primary" onclick="loginUser()">Login</button>
+    <p>Don't have account?
+        <a href="#" onclick="showSignup()" style="color:white;">Signup</a>
+    </p>
+    <div id="loginMessage" class="message"></div>
+</div>
+
+<!-- SIGNUP -->
+<div id="signupSection" class="hidden">
+    <h2>Signup</h2>
+    <input type="email" id="signupEmail" placeholder="Email">
+    <input type="password" id="signupPassword" placeholder="Password">
+    <button class="primary" onclick="signupUser()">Signup</button>
+    <p>Already have account?
+        <a href="#" onclick="showLogin()" style="color:white;">Login</a>
+    </p>
+    <div id="signupMessage" class="message"></div>
+</div>
+
+<!-- PREDICT -->
+<div id="predictSection" class="hidden">
+    <h2>Skin Cancer Classifier</h2>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <img id="preview" class="hidden">
+
+    <button class="secondary" onclick="classify()">Classify</button>
+    <button class="gray" onclick="logoutUser()">Logout</button>
+
+    <div id="resultBox" class="hidden">
+        <p id="predType"></p>
+        <p id="predConf"></p>
+    </div>
+    <div id="predictMessage" class="message"></div>
+</div>
+
+</div>
+
+<script>
+/* UI SWITCHING */
+function showSignup(){
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("signupSection").classList.remove("hidden");
+}
+function showLogin(){
+    document.getElementById("signupSection").classList.add("hidden");
+    document.getElementById("predictSection").classList.add("hidden");
+    document.getElementById("loginSection").classList.remove("hidden");
+    document.body.classList.remove("logged-in");
+    document.getElementById("loginMessage").innerText = "";
+}
+function showPredict(){
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("signupSection").classList.add("hidden");
+    document.getElementById("predictSection").classList.remove("hidden");
+    document.body.classList.add("logged-in");
+}
+
+/* SIGNUP */
+async function signupUser(){
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value.trim();
+    if(!email || !password){ 
+        document.getElementById("signupMessage").innerText = "Enter email and password"; 
+        return; 
+    }
+
+    const res = await fetch("/signup",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        credentials:"include",
+        body:JSON.stringify({email,password})
+    });
+    const data = await res.json();
+    document.getElementById("signupMessage").innerText = data.message || data.error;
+    if(res.ok) showLogin();
+}
+
+/* LOGIN */
+async function loginUser(){
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value.trim();
+    if(!email || !password){ 
+        document.getElementById("loginMessage").innerText = "Enter email and password"; 
+        return; 
+    }
+
+    const res = await fetch("/login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        credentials:"include",
+        body:JSON.stringify({email,password})
+    });
+    const data = await res.json();
+    if(res.ok){
+        document.getElementById("loginMessage").innerText = "✅ Login successful!";
+        showPredict();
+    } else {
+        document.getElementById("loginMessage").innerText = data.error || "Login failed";
+    }
+}
+
+/* IMAGE PREVIEW */
+document.getElementById("imageInput").addEventListener("change",function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const preview = document.getElementById("preview");
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove("hidden");
+});
+
+/* PREDICT */
+async function classify(){
+    const file = document.getElementById("imageInput").files[0];
+    if(!file){ 
+        document.getElementById("predictMessage").innerText = "Upload image first"; 
+        return; 
+    }
+
+    const formData = new FormData();
+    formData.append("file",file);
+
+    const res = await fetch("/predict",{ method:"POST", credentials:"include", body:formData });
+    if(res.status===401){ 
+        document.getElementById("predictMessage").innerText = "Session expired. Please login again."; 
+        showLogin(); 
+        return; 
+    }
+
+    const data = await res.json();
+    document.getElementById("resultBox").classList.remove("hidden");
+    document.getElementById("predType").innerHTML =
+        "<strong>Predicted Tumor Type:</strong> "+data["Predicted Tumor Type"];
+    document.getElementById("predConf").innerHTML =
+        "<strong>Confidence:</strong> "+(data["Confidence"]*100).toFixed(2)+"%";
+}
+
+/* LOGOUT */
+async function logoutUser(){
+    await fetch("/logout",{ method:"GET", credentials:"include" });
+    document.getElementById("predictMessage").innerText = "Logged out successfully!";
+    // Clear last image preview
+    document.getElementById("preview").src = "";
+    document.getElementById("preview").classList.add("hidden");
+    document.getElementById("resultBox").classList.add("hidden");
+    showLogin();
+}
+</script>
+</body>
+</html>

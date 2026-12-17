@@ -1,0 +1,61 @@
+{% extends "public_base.html" %}
+{% block title %}About &amp; Contact{% endblock %}
+
+{% block content %}
+<section class="section container">
+  <div class="text-center section-head">
+    <span class="hero-badge"><i class="bi bi-info-circle"></i> About the project</span>
+    <h2 class="section-title">AI-Based Skin Disease Detection and Smart Skin Health Analysis System</h2>
+    <p class="section-sub">A final-year healthcare platform combining deep learning, explainable AI and modern web engineering.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="panel-card h-100">
+        <h5 class="panel-title"><i class="bi bi-bullseye me-2 text-teal"></i>Our mission</h5>
+        <p class="mb-3">Make early skin-cancer awareness accessible. The platform lets anyone upload a lesion photo and receive an instant, explainable educational classification, together with the educational context needed to understand it and act responsibly.</p>
+        <h5 class="panel-title mt-4"><i class="bi bi-cpu me-2 text-blue"></i>Technology stack</h5>
+        <div class="tech-chips">
+          <span class="tech-chip"><i class="bi bi-filetype-py"></i> Python · Flask</span>
+          <span class="tech-chip"><i class="bi bi-diagram-3"></i> TensorFlow · Keras (MobileNetV2)</span>
+          <span class="tech-chip"><i class="bi bi-fire"></i> Grad-CAM explainability</span>
+          <span class="tech-chip"><i class="bi bi-camera"></i> OpenCV quality checks</span>
+          <span class="tech-chip"><i class="bi bi-database"></i> MySQL · XAMPP</span>
+          <span class="tech-chip"><i class="bi bi-bootstrap"></i> Bootstrap 5 · Chart.js</span>
+          <span class="tech-chip"><i class="bi bi-file-earmark-pdf"></i> ReportLab reports</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="panel-card h-100">
+        <h5 class="panel-title"><i class="bi bi-envelope-paper me-2 text-teal"></i>Contact</h5>
+        <ul class="side-list">
+          <li><i class="bi bi-person-circle"></i> Project author: <strong>Meha</strong></li>
+          <li><i class="bi bi-mortarboard"></i> Final-year academic demonstration project</li>
+          <li><i class="bi bi-geo-alt"></i> Supported locally on XAMPP (Apache / MySQL)</li>
+          <li><i class="bi bi-shield-check"></i> Data stays on your local machine during the demo</li>
+        </ul>
+
+        <h5 class="panel-title mt-4"><i class="bi bi-list-check me-2 text-blue"></i>Feature highlights</h5>
+        <ul class="side-list">
+          <li><i class="bi bi-check-circle-fill"></i> Nine-class AI detection with confidence scoring</li>
+          <li><i class="bi bi-check-circle-fill"></i> Grad-CAM heatmap explainability</li>
+          <li><i class="bi bi-check-circle-fill"></i> OpenCV image quality validation</li>
+          <li><i class="bi bi-check-circle-fill"></i> Symptom questionnaire and uncertain-result handling</li>
+          <li><i class="bi bi-check-circle-fill"></i> History, report comparison and PDF export</li>
+          <li><i class="bi bi-check-circle-fill"></i> Educational chatbot and disease library</li>
+          <li><i class="bi bi-check-circle-fill"></i> Chart.js user and admin dashboards</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer-strip mt-5">
+    <div class="container d-flex align-items-center gap-3">
+      <i class="bi bi-shield-exclamation fs-2"></i>
+      <div><strong>Disclaimer:</strong> {{ disclaimer }}</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

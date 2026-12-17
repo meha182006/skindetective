@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# User uploads (private images / reports generated at runtime)
+uploads/
+
+# Local logs & one-off diagnostic output
+*.log
+cleanup_status.txt
+e2e_result.txt
+git_find.log
+git_install.log
+git_install_done.txt
+git_search.txt
+git_ver.txt
+git_ver_err.log
+netcheck.log
+probe_http.log
+ps_list.txt
+run_status.txt
+server_live.log
+server_live_err.log

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_crumb %}Overview · Analytics{% endblock %}
+
+{% block content %}
+<!-- Stat cards -->
+<div class="stat-grid">
+  <div class="stat-card lift">
+    <div class="stat-icon blue"><i class="bi bi-images"></i></div>
+    <div><div class="stat-value" id="statTotal">–</div><div class="stat-label">Total Scans</div></div>
+  </div>
+  <div class="stat-card lift">
+    <div class="stat-icon purple"><i class="bi bi-activity"></i></div>
+    <div><div class="stat-value stat-text-sm" id="statLast">–</div><div class="stat-label">Latest Disease</div></div>
+  </div>
+  <div class="stat-card lift">
+    <div class="stat-icon teal"><i class="bi bi-graph-up-arrow"></i></div>
+    <div><div class="stat-value" id="statAvg">–</div><div class="stat-label">Average Confidence</div></div>
+  </div>
+  <div class="stat-card lift">
+    <div class="stat-icon amber"><i class="bi bi-calendar-week"></i></div>
+    <div><div class="stat-value" id="statWeek">–</div><div class="stat-label">This Week's Scans</div></div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <div class="panel-card">
+      <div class="panel-head">
+        <div><h5 class="panel-title">Weekly scan activity</h5>
+          <div class="panel-sub">Your AI analyses over the last 8 weeks</div></div>
+        <span class="pill pill-purple"><i class="bi bi-graph-up"></i> Line chart</span>
+      </div>
+      <canvas id="weeklyChart" height="120"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel-card">
+      <div class="panel-head">
+        <div><h5 class="panel-title">Disease distribution</h5>
+          <div class="panel-sub">Breakdown of your predicted classes</div></div>
+        <span class="pill pill-blue"><i class="bi bi-pie-chart"></i> Doughnut</span>
+      </div>
+      <canvas id="distChart" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Recent scans -->
+<div class="panel-card mt-4">
+  <div class="panel-head">
+    <div><h5 class="panel-title">Recent scans</h5>
+      <div class="panel-sub">Your five most recent AI analyses</div></div>
+    <a class="btn btn-outline-blue btn-sm" href="{{ url_for('history') }}">View all <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>ID</th><th>Predicted class</th><th>Confidence</th><th>Status</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+      <tbody id="recentRows">
+        <tr><td colspan="6" class="text-center py-4 text-muted">Loading your analyses…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Quick actions -->
+<div class="row g-4 mt-1">
+  <div class="col-md-4"><a class="quick-action lift" href="{{ url_for('detect_page') }}"><i class="bi bi-magic"></i><div><strong>New Analysis</strong><span>Upload a lesion image</span></div></a></div>
+  <div class="col-md-4"><a class="quick-action lift" href="{{ url_for('history') }}"><i class="bi bi-clock-history"></i><div><strong>View History</strong><span>All your saved scans</span></div></a></div>
+  <div class="col-md-4"><a class="quick-action lift" href="{{ url_for('chatbot_page') }}"><i class="bi bi-chat-dots"></i><div><strong>Open Assistant</strong><span>Skin health education</span></div></a></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>window.DV.renderUserDashboard();</script>
+{% endblock %}

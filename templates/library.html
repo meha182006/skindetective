@@ -1,0 +1,35 @@
+{% extends "public_base.html" %}
+{% block title %}Disease Library{% endblock %}
+
+{% block content %}
+<section class="section container">
+  <div class="text-center section-head">
+    <span class="hero-badge"><i class="bi bi-journal-medical"></i> Information Library</span>
+    <h2 class="section-title">Skin Disease Information Library</h2>
+    <p class="section-sub">Educational reference pages for every class the AI model can predict.</p>
+  </div>
+
+  <div class="row g-4">
+    {% for label, entry in diseases.items() %}
+    <div class="col-md-6 col-lg-4">
+      <div class="library-card lift">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="feature-icon"><i class="bi bi-activity"></i></div>
+          <span class="badge severity-badge tone-{{ entry.severity_color }}">{{ entry.severity_label }}</span>
+        </div>
+        <h5>{{ label }}</h5>
+        <p>{{ entry.summary }}</p>
+        <a class="link-more" href="{{ url_for('library_detail', slug=entry.slug) }}">Read full page <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="disclaimer-strip mt-5">
+    <div class="container d-flex align-items-center gap-3">
+      <i class="bi bi-shield-exclamation fs-2"></i>
+      <div><strong>Remember:</strong> {{ disclaimer }}</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

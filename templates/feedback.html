@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Feedback{% endblock %}
+{% block page_title %}Feedback{% endblock %}
+{% block page_crumb %}Support · Your opinion{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="panel-card feedback-card">
+      <div class="text-center">
+        <div class="feature-icon mx-auto"><i class="bi bi-star-half"></i></div>
+        <h4>We value your feedback</h4>
+        <p class="text-muted">Tell us how the AI skin analysis experience worked for you. Administrators review every submission.</p>
+      </div>
+
+      {% if saved %}
+      <div class="alert alert-success"><i class="bi bi-check-circle-fill me-2"></i>Thank you! Your feedback has been recorded.</div>
+      {% endif %}
+      {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+      <form method="post">
+        <label class="form-label fw-semibold text-center d-block mb-2">Your rating</label>
+        <div class="star-rating" id="starRating">
+          {% for i in [1,2,3,4,5] %}
+          <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}">
+          <label for="star{{ i }}"><i class="bi bi-star-fill"></i></label>
+          {% endfor %}
+        </div>
+
+        <div class="mt-4">
+          <label class="form-label fw-semibold" for="comments">Comments (optional)</label>
+          <textarea class="form-control" id="comments" name="comments" rows="4" maxlength="1000"
+                    placeholder="What did you like? What should we improve?"></textarea>
+        </div>
+
+        <button class="btn btn-teal w-100 mt-4" type="submit"><i class="bi bi-send me-1"></i> Submit feedback</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
