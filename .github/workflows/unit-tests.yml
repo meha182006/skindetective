@@ -17,7 +17,10 @@ jobs:
 
       # Unit tests only exercise ai/, services/ — no Flask app, DB or TF needed.
       - name: Install lightweight test deps
-        run: pip install pillow numpy opencv-python-headless pytest
+        run: pip install pillow numpy opencv-python-headless pytest --upgrade
+
+      - name: List test files
+        run: ls -la tests/
 
       - name: Run unit tests
-        run: pytest tests/test_unit.py -v
+        run: pytest tests/test_unit.py -v --tb=short

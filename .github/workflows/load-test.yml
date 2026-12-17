@@ -17,7 +17,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r requirements.txt pytest --upgrade
 
       - name: Start app server (SQLite, port 5055)
         run: |
@@ -28,7 +28,7 @@ jobs:
       - name: Run load test
         env:
           LOAD_TEST_BASE: http://127.0.0.1:5055
-        run: pytest tests/test_load.py -v -s
+        run: pytest tests/test_load.py -v -s --tb=short
 
       - name: Stop server
         if: always()

@@ -16,9 +16,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r requirements.txt pytest --upgrade
 
       # conftest.py points SKINAPP_DB_URI at a throwaway SQLite file,
       # so no MySQL service is required.
       - name: Run API validation tests
-        run: pytest tests/test_validation.py -v
+        run: pytest tests/test_validation.py -v --tb=short

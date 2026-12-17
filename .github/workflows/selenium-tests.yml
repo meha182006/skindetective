@@ -17,8 +17,8 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r requirements.txt pytest --upgrade
 
       # ubuntu-latest ships Google Chrome; Selenium Manager resolves chromedriver.
       - name: Run Selenium UI tests
-        run: pytest tests/test_selenium.py -v -s
+        run: pytest tests/test_selenium.py -v -s --tb=short
