@@ -28,7 +28,7 @@ P95_LIMIT_MS = float(os.environ.get("LOAD_TEST_P95_MS", "3000"))
 MAX_ERROR_RATE = float(os.environ.get("LOAD_TEST_MAX_ERRORS", "0"))
 
 
-def _wait_for_server(timeout=240.0) -> bool:
+def _wait_for_server(timeout=300.0) -> bool:
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:

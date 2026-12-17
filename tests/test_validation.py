@@ -1,9 +1,12 @@
 """Validation / API-contract tests using the Flask test client.
 
 Covers input validation, auth boundaries, privacy rules and the legacy
-JSON endpoints — backed by a throwaway SQLite database (see conftest.py).
+JSON endpoints — backed by a throwaway SQLite database (see conftest_validation.py).
 """
 from __future__ import annotations
+
+# Force the Flask-backed conftest to be loaded for this file only.
+pytest_plugins = ["conftest_validation"]
 
 import io
 import json

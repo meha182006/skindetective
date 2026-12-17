@@ -8,3 +8,5 @@ numpy==2.0.2
 opencv-python-headless
 reportlab
 requests
+selenium
+webdriver-manager

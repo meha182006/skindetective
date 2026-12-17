@@ -14,7 +14,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Install dependencies
         run: pip install -r requirements.txt pytest
@@ -23,11 +23,16 @@ jobs:
         run: |
           PORT=5055 python tests/ci_server.py > server.log 2>&1 &
           echo "SERVER_PID=$!" >> $GITHUB_ENV
+          sleep 10
 
       - name: Run load test
         env:
           LOAD_TEST_BASE: http://127.0.0.1:5055
         run: pytest tests/test_load.py -v -s
+
+      - name: Stop server
+        if: always()
+        run: kill $SERVER_PID || true
 
       - name: Upload server log
         if: always()
