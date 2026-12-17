@@ -19,8 +19,5 @@ jobs:
       - name: Install lightweight test deps
         run: pip install pillow numpy opencv-python-headless pytest --upgrade
 
-      - name: List test files
-        run: ls -la tests/
-
       - name: Run unit tests
         run: pytest tests/test_unit.py -v --tb=short

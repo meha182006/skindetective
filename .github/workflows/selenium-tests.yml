@@ -9,6 +9,7 @@ on:
 jobs:
   selenium-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -21,4 +22,4 @@ jobs:
 
       # ubuntu-latest ships Google Chrome; Selenium Manager resolves chromedriver.
       - name: Run Selenium UI tests
-        run: pytest tests/test_selenium.py -v -s --tb=short
+        run: pytest tests/test_selenium.py -v --tb=short
