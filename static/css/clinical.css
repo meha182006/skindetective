@@ -607,3 +607,294 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.09em;
 }
+
+/* =========================================================================
+   Interactive Richness & Motion Layer (v2)
+   ========================================================================= */
+
+/* Top scroll progress bar */
+.cv-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, #0D4A47, #14B8A6, #2DD4BF);
+  z-index: 3000;
+  transition: width 0.08s linear;
+  pointer-events: none;
+}
+
+/* Rich dot-grid + ambient teal atmosphere behind Hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse 55% 45% at 85% 20%, rgba(20, 184, 166, 0.16), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 15% 80%, rgba(13, 74, 71, 0.08), transparent 65%),
+    radial-gradient(rgba(13, 74, 71, 0.08) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 24px 24px !important;
+}
+
+[data-theme="dark"] .hero {
+  background-image:
+    radial-gradient(ellipse 55% 45% at 85% 20%, rgba(45, 212, 191, 0.15), transparent 65%),
+    radial-gradient(rgba(45, 212, 191, 0.08) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 24px 24px !important;
+}
+
+/* Cursor-tracking spotlight sheen across all interactive cards */
+.feature-card,
+.stat-card,
+.panel-card,
+.library-chip,
+.quick-action,
+.step {
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::after,
+.stat-card::after,
+.library-chip::after,
+.quick-action::after,
+.step::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(20, 184, 166, 0.13),
+    transparent 65%
+  );
+}
+
+.feature-card:hover::after,
+.stat-card:hover::after,
+.library-chip:hover::after,
+.quick-action:hover::after,
+.step:hover::after {
+  opacity: 1;
+}
+
+/* Glossy hover sweep on primary buttons */
+.btn-teal,
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-teal::before,
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent,
+    rgba(255, 255, 255, 0.26),
+    transparent
+  );
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.btn-teal:hover::before,
+.btn-primary:hover::before {
+  left: 140%;
+}
+
+/* Staggered scroll reveal */
+.cv-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cv-reveal.cv-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Interactive 3D Hero Diagnostic Viewer */
+.mock-window {
+  transition: transform 0.22s ease-out, box-shadow 0.3s ease !important;
+  will-change: transform;
+}
+
+.mock-image {
+  position: relative !important;
+  overflow: hidden !important;
+  min-height: 205px;
+  transition: background 0.4s ease;
+}
+
+.mock-image .heatmap {
+  transition: opacity 0.15s linear;
+}
+
+/* Sweeping diagnostic laser scan line */
+.cv-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #2DD4BF, #99F6E4, #2DD4BF, transparent);
+  box-shadow: 0 0 16px rgba(45, 212, 191, 0.9);
+  animation: cvScan 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cvScan {
+  0%, 100% { top: 8%; opacity: 0.35; }
+  50% { top: 90%; opacity: 1; }
+}
+
+/* Crosshair calibration reticle */
+.cv-reticle {
+  position: absolute;
+  top: 22%;
+  left: 28%;
+  right: 28%;
+  bottom: 22%;
+  border: 1.5px dashed rgba(94, 234, 212, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: cvReticlePulse 2.8s ease-in-out infinite;
+}
+
+@keyframes cvReticlePulse {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.06); opacity: 0.95; }
+}
+
+/* Live HUD tag */
+.cv-hud-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(6, 24, 23, 0.72);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: #CCFBF1;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(6px);
+}
+
+.cv-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2DD4BF;
+  box-shadow: 0 0 8px #2DD4BF;
+  animation: cvBlink 1.8s infinite;
+}
+
+@keyframes cvBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Interactive controls inside hero preview */
+.cv-mock-controls {
+  margin: 12px 0 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.cv-control-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.cv-control-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #B7CCC9;
+}
+
+.cv-control-val {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #5EEAD4;
+}
+
+.cv-slider {
+  width: 100%;
+  accent-color: #2DD4BF;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.cv-pipeline-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cv-pipe-btn {
+  flex: 1 1 auto;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #CBDCD9;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  padding: 5px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.cv-pipe-btn:hover {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: rgba(45, 212, 191, 0.4);
+  color: #FFFFFF;
+}
+
+.cv-pipe-btn.active {
+  background: rgba(45, 212, 191, 0.22);
+  border-color: #2DD4BF;
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.25);
+}
+
+/* Smooth animated progress bar widths */
+.mock-bars div {
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Feature icon lively hover spin-pop */
+.feature-card:hover .feature-icon,
+.stat-card:hover .stat-icon {
+  transform: scale(1.08);
+  background: var(--sidebar-bg) !important;
+  color: #5EEAD4 !important;
+  border-color: var(--sidebar-bg) !important;
+}
+
+.feature-icon,
+.stat-icon {
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
