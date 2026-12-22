@@ -2377,3 +2377,39 @@ body.app-shell .main {
   height: 3px !important;
   background: linear-gradient(90deg, #14B8A6, #6366F1, #FB7185) !important;
 }
+
+/* Library cards & disclaimer polish (v8) */
+.library-card {
+  background: rgba(18, 24, 48, 0.86);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+}
+
+[data-theme="light"] .library-card {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+[data-theme="dark"] .library-card .link-more,
+[data-theme="dark"] .skincare-card .link-more {
+  color: #5EEAD4 !important;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .library-card .link-more:hover,
+[data-theme="dark"] .skincare-card .link-more:hover {
+  color: #99F6E4 !important;
+}
+
+.library-card:hover {
+  border-color: rgba(45, 212, 191, 0.55) !important;
+  box-shadow: 0 16px 36px rgba(13, 148, 136, 0.18) !important;
+}
+
+.section > .disclaimer-strip {
+  border-radius: 14px;
+  padding: 16px 20px;
+}
+
+.disclaimer-strip {
+  line-height: 1.55;
+}

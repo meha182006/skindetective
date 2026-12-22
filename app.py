@@ -309,7 +309,7 @@ def about():
 
 @app.route("/library")
 def library():
-    return render_template("library.html", diseases=DISEASES)
+    return render_template("library.html", diseases=DISEASES, disclaimer=DISCLAIMER)
 
 
 @app.route("/library/<slug>")
@@ -319,7 +319,7 @@ def library_detail(slug):
         abort(404)
     label, entry = found
     return render_template("library_detail.html", label=label, disease=entry,
-                           diseases=DISEASES)
+                           diseases=DISEASES, disclaimer=DISCLAIMER)
 
 
 # ----------------------------------------------------------------------------
@@ -353,7 +353,7 @@ def login_page():
             nxt = request.args.get("next")
             return redirect(nxt or url_for("dashboard"))
         error = "Invalid email or password."
-    return render_template("auth/login.html", error=error)
+    return render_template("auth/login.html", error=error, disclaimer=DISCLAIMER)
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -382,7 +382,7 @@ def register_page():
             db.session.commit()
             login_user(user)
             return redirect(url_for("dashboard"))
-    return render_template("auth/register.html", error=error)
+    return render_template("auth/register.html", error=error, disclaimer=DISCLAIMER)
 
 
 @app.route("/logout")
