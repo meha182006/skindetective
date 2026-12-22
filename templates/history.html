@@ -12,6 +12,16 @@
   </div>
 
   {% if analyses %}
+  <div class="history-filter-bar mb-3">
+    <div class="history-search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" class="form-control form-control-sm" id="historySearch" placeholder="Filter by disease name or date…" autocomplete="off">
+    </div>
+    <select class="form-select form-select-sm history-class-select" id="historyClassFilter">
+      <option value="">All classes</option>
+    </select>
+    <span class="mono-num small text-muted" id="historyCountLabel">{{ analyses|length }} scans</span>
+  </div>
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0 history-table">
       <thead>
@@ -19,7 +29,7 @@
       </thead>
       <tbody>
         {% for a in analyses %}
-        <tr class="history-row">
+        <tr class="history-row" data-disease="{{ a.predicted_class|lower }}" data-label="{{ a.predicted_class }}">
           <td><img class="history-thumb" src="{{ url_for('analysis_image', analysis_id=a.id) }}" alt="Analysis thumbnail"></td>
           <td>
             <strong>{{ a.predicted_class }}</strong>

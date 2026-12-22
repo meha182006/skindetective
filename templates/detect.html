@@ -24,7 +24,11 @@
           <span class="pill pill-teal"><i class="bi bi-eye"></i> Live preview</span>
           <button class="btn btn-sm btn-outline-danger" id="clearImage" type="button"><i class="bi bi-x-lg"></i> Remove</button>
         </div>
-        <img id="preview" class="preview-img" alt="Selected lesion preview">
+        <div class="preview-stage" id="previewStage">
+          <img id="preview" class="preview-img" alt="Selected lesion preview">
+          <div class="preview-reticle" aria-hidden="true"></div>
+          <div class="preview-scan-beam d-none" id="previewScanBeam" aria-hidden="true"></div>
+        </div>
         <div class="quality-row" id="clientQuality"></div>
       </div>
 
@@ -34,9 +38,26 @@
         <i class="bi bi-magic me-2"></i>Analyse Image
       </button>
 
-      <div id="progress" class="analysis-progress d-none">
-        <div class="spinner-grow spinner-grow-sm text-teal" role="status"></div>
-        <span>Running quality checks, AI classification and Grad-CAM explainability…</span>
+      <div id="progress" class="analysis-progress pipeline-progress d-none">
+        <div class="pipeline-steps">
+          <div class="pipe-step" data-pipe="1"><span class="pipe-dot">1</span><span>OpenCV Quality</span></div>
+          <div class="pipe-line"></div>
+          <div class="pipe-step" data-pipe="2"><span class="pipe-dot">2</span><span>MobileNetV2 AI</span></div>
+          <div class="pipe-line"></div>
+          <div class="pipe-step" data-pipe="3"><span class="pipe-dot">3</span><span>Grad-CAM Map</span></div>
+        </div>
+        <div class="pipeline-status" id="pipelineStatus">Inspecting sharpness, lighting &amp; contrast…</div>
+      </div>
+
+      <!-- One-click Demo Sample Picker -->
+      <div class="demo-samples-panel mt-4" id="demoSamplesPanel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="demo-samples-title"><i class="bi bi-collection me-1"></i> Quick Demo Samples</div>
+          <span class="demo-samples-sub">1-click test images from repository</span>
+        </div>
+        <div class="demo-samples-grid" id="demoSamplesGrid">
+          <div class="text-muted small">Loading sample lesions…</div>
+        </div>
       </div>
     </div>
   </div>
@@ -87,5 +108,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/detect.js') }}"></script>
+<script src="{{ url_for('static', filename='js/detect.js', v='2') }}"></script>
 {% endblock %}

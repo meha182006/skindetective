@@ -731,6 +731,74 @@ def api_search():
     return jsonify({"results": matches[:8]})
 
 
+# API: curated educational demo samples (explicit allowlist — no arbitrary file reads)
+DEMO_SAMPLES = {
+    "nevus": {
+        "label": "Nevus",
+        "filename": "ISIC_0011478.jpg",
+        "folder": "Nevus",
+        "note": "Benign mole sample",
+    },
+    "melanoma": {
+        "label": "Melanoma",
+        "filename": "ISIC_0011433.jpg",
+        "folder": "Melanoma",
+        "note": "High-risk pigment sample",
+    },
+    "bcc": {
+        "label": "Basal Cell Carcinoma",
+        "filename": "ISIC_0011410.jpg",
+        "folder": "Basal Cell Carcinoma",
+        "note": "Common skin lesion sample",
+    },
+    "seborrheic": {
+        "label": "Seborrheic Keratosis",
+        "filename": "ISIC_0012087.jpg",
+        "folder": "Seborrheic Keratosis",
+        "note": "Benign surface growth",
+    },
+    "vascular": {
+        "label": "Vascular Lesion",
+        "filename": "ISIC_0001130.jpg",
+        "folder": "Vascular Lesion",
+        "note": "Vascular pattern sample",
+    },
+    "dermatofibroma": {
+        "label": "Dermatofibroma",
+        "filename": "ISIC_0001114.jpg",
+        "folder": "Dermatofibroma",
+        "note": "Fibrous nodule sample",
+    },
+}
+
+
+@app.route("/api/demo-samples")
+def api_demo_samples():
+    items = []
+    for slug, info in DEMO_SAMPLES.items():
+        path = os.path.join(BASE_DIR, "Testing Images", info["folder"], info["filename"])
+        if os.path.isfile(path):
+            items.append({
+                "slug": slug,
+                "label": info["label"],
+                "filename": info["filename"],
+                "note": info["note"],
+                "url": url_for("demo_sample_image", slug=slug),
+            })
+    return jsonify({"ok": True, "samples": items})
+
+
+@app.route("/demo-sample/<slug>")
+def demo_sample_image(slug):
+    info = DEMO_SAMPLES.get(slug)
+    if not info:
+        abort(404)
+    path = os.path.join(BASE_DIR, "Testing Images", info["folder"], info["filename"])
+    if not os.path.isfile(path):
+        abort(404)
+    return send_file(path, mimetype="image/jpeg")
+
+
 if __name__ == "__main__":
     ensure_database()
     admin_email = os.environ.get("SKINAPP_ADMIN_EMAIL")

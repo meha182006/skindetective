@@ -16,6 +16,25 @@
 
     <div class="result-simple-card">
 
+      <!-- 1.5 Interactive Before / After Grad-CAM Curtain Slider -->
+      {% if analysis.has_image and analysis.has_gradcam %}
+      <div class="compare-curtain-wrap mb-4">
+        <div class="compare-curtain" id="gradcamCurtain" aria-label="Compare original photo and Grad-CAM heatmap">
+          <img class="curtain-base" src="{{ url_for('analysis_image', analysis_id=record_id) }}" alt="Original uploaded lesion image">
+          <div class="curtain-overlay" id="curtainOverlay" style="width: 50%;">
+            <img src="{{ url_for('analysis_gradcam', analysis_id=record_id) }}" alt="Grad-CAM AI attention heatmap">
+          </div>
+          <div class="curtain-divider" id="curtainDivider" style="left: 50%;">
+            <span class="curtain-handle"><i class="bi bi-arrows-expand-vertical" style="transform: rotate(90deg);"></i></span>
+          </div>
+          <span class="curtain-tag curtain-tag-left">Grad-CAM</span>
+          <span class="curtain-tag curtain-tag-right">Original</span>
+        </div>
+        <input type="range" min="0" max="100" value="50" class="curtain-range" id="curtainRange" aria-label="Slide to compare Grad-CAM and original photo">
+        <div class="curtain-hint"><i class="bi bi-hand-index-thumb me-1"></i>Drag the slider to compare the original lesion against the AI attention heatmap</div>
+      </div>
+      {% endif %}
+
       <!-- 2. Confidence ring -->
       <div class="rsc-ring-wrap">
         <div class="rsc-ring" style="--p: {{ (analysis.confidence * 100)|round(1) }};"></div>
@@ -42,6 +61,23 @@
 
       <!-- 4. Disease description -->
       <p class="rsc-desc">{{ analysis.summary or 'No description available.' }}</p>
+
+      {% if analysis.top3 %}
+      <div class="rsc-section">
+        <h6><i class="bi bi-bar-chart-line me-2"></i>Top-3 Model Probabilities</h6>
+        <div class="top3-list">
+          {% for item in analysis.top3 %}
+          <div class="top3-item">
+            <div class="d-flex justify-content-between small mb-1">
+              <strong class="text-body">{{ item['class'] }}</strong>
+              <span class="mono-num">{{ (item['prob'] * 100)|round(1) }}%</span>
+            </div>
+            <div class="top3-bar"><span style="width: {{ (item['prob'] * 100)|round(1) }}%"></span></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
 
       <!-- 5. Common symptoms -->
       {% if analysis.signs %}
