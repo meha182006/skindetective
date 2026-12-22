@@ -560,3 +560,187 @@
     }
   });
 })();
+
+/* =========================================================================
+   Fun & Playful Pack (v4):
+   11. Confetti Burst Launcher (fires on quiz wins, demo clicks & celebrations)
+   12. Myth vs Fact Interactive Skin-Health Quiz (injected on Homepage!)
+   13. Subtle Playful Sparkle Trail on mouse movement
+   ========================================================================= */
+(function () {
+  "use strict";
+
+  var prefersReduced =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var CONFETTI_COLORS = ["#FF6B6B", "#FFB703", "#10B981", "#0EA5A4", "#6366F1", "#EC4899", "#2DD4BF"];
+
+  /* ---------- 11. Confetti Burst ---------- */
+  function fireConfetti(x, y, count) {
+    if (prefersReduced) return;
+    var n = count || 28;
+    var ox = x != null ? x : window.innerWidth / 2;
+    var oy = y != null ? y : window.innerHeight / 2;
+    for (var i = 0; i < n; i++) {
+      var piece = document.createElement("div");
+      piece.className = "cv-confetti";
+      piece.style.left = ox + "px";
+      piece.style.top = oy + "px";
+      piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      piece.style.borderRadius = i % 2 === 0 ? "50%" : "2px";
+      document.body.appendChild(piece);
+
+      var angle = Math.random() * Math.PI * 2;
+      var speed = 90 + Math.random() * 190;
+      var dx = Math.cos(angle) * speed;
+      var dy = Math.sin(angle) * speed - 90;
+      var rot = (Math.random() - 0.5) * 720;
+
+      piece.animate(
+        [
+          { transform: "translate(0, 0) rotate(0deg) scale(1)", opacity: 1 },
+          { transform: "translate(" + dx + "px, " + (dy + 190) + "px) rotate(" + rot + "deg) scale(0.4)", opacity: 0 }
+        ],
+        {
+          duration: 750 + Math.random() * 450,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "forwards"
+        }
+      );
+      (function (el) {
+        setTimeout(function () { el.remove(); }, 1300);
+      })(piece);
+    }
+  }
+  window.DVConfetti = fireConfetti;
+
+  // Cheerful mini confetti pop when switching hero case presets or ABCDE tabs
+  document.addEventListener("click", function (e) {
+    var hit = e.target && e.target.closest ? e.target.closest(".cv-pipe-btn, .demo-sample-card") : null;
+    if (hit) {
+      var rect = hit.getBoundingClientRect();
+      fireConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+    }
+  });
+
+  /* ---------- 12. Myth vs Fact Fun Quiz on Homepage ---------- */
+  var abcdeSection = document.getElementById("abcdeSection");
+  if (abcdeSection && window.location.pathname === "/") {
+    var QUIZ = [
+      {
+        q: "You don't need sunscreen on cloudy days because UV rays are blocked.",
+        answer: "myth",
+        why: "Up to 80% of UV rays pass right through clouds! Broad-spectrum SPF 30+ works rain or shine."
+      },
+      {
+        q: "Most harmless moles are symmetrical, smooth-edged, and one even color.",
+        answer: "fact",
+        why: "Yep! The ABCDE rule helps spot asymmetrical, multi-colored, or changing moles worth showing a doctor."
+      },
+      {
+        q: "Only fair-skinned people need to worry about skin damage from the sun.",
+        answer: "myth",
+        why: "Every skin tone can develop UV damage and skin cancer — everyone benefits from daily sun protection."
+      },
+      {
+        q: "An AI skin app should replace seeing a dermatologist for diagnosis.",
+        answer: "myth",
+        why: "Always use AI demos for learning only! A qualified dermatologist is essential for real medical diagnosis."
+      },
+      {
+        q: "Tracking a mole's size and shape over a few months helps spot 'E' (Evolution).",
+        answer: "fact",
+        why: "Spot on! Comparing clear photos side by side makes subtle changes much easier to notice."
+      }
+    ];
+
+    var idx = 0;
+    var score = 0;
+    var streak = 0;
+
+    var quizSec = document.createElement("section");
+    quizSec.className = "section container";
+    quizSec.id = "funQuizSection";
+    quizSec.innerHTML =
+      '<div class="fun-quiz-card">' +
+      '<div class="fun-quiz-head">' +
+      '<span class="fun-quiz-badge">✨ Mini Game · Myth vs Fact</span>' +
+      '<span class="fun-quiz-score" id="funQuizScore">Score: 0 · Streak: 0 🔥</span>' +
+      '</div>' +
+      '<div class="fun-quiz-question" id="funQuizQ"></div>' +
+      '<div class="fun-quiz-actions">' +
+      '<button type="button" class="fun-quiz-btn myth" data-pick="myth">🙅 Myth!</button>' +
+      '<button type="button" class="fun-quiz-btn fact" data-pick="fact">✅ Fact!</button>' +
+      '</div>' +
+      '<div id="funQuizFeedback"></div>' +
+      '</div>';
+
+    abcdeSection.parentNode.insertBefore(quizSec, abcdeSection.nextSibling);
+
+    var qEl = quizSec.querySelector("#funQuizQ");
+    var scoreEl = quizSec.querySelector("#funQuizScore");
+    var fbEl = quizSec.querySelector("#funQuizFeedback");
+    var btns = quizSec.querySelectorAll(".fun-quiz-btn");
+
+    function renderQuiz() {
+      var item = QUIZ[idx % QUIZ.length];
+      qEl.textContent = (idx + 1) + "/" + QUIZ.length + " · " + item.q;
+      fbEl.innerHTML = "";
+      btns.forEach(function (b) { b.disabled = false; });
+      scoreEl.textContent = "Score: " + score + " · Streak: " + streak + (streak >= 2 ? " 🔥" : " ✨");
+    }
+
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var pick = btn.getAttribute("data-pick");
+        var item = QUIZ[idx % QUIZ.length];
+        var correct = pick === item.answer;
+        btns.forEach(function (b) { b.disabled = true; });
+        if (correct) {
+          score++;
+          streak++;
+          var r = btn.getBoundingClientRect();
+          fireConfetti(r.left + r.width / 2, r.top + r.height / 2, 34);
+          fbEl.innerHTML =
+            '<div class="fun-quiz-feedback good">🎉 Nailed it! ' + item.why + '</div>' +
+            '<button type="button" class="btn btn-teal btn-sm fun-quiz-next">Next Question →</button>';
+        } else {
+          streak = 0;
+          fbEl.innerHTML =
+            '<div class="fun-quiz-feedback nope">💡 Good guess — it\'s actually a <strong>' + item.answer.toUpperCase() + '</strong>! ' + item.why + '</div>' +
+            '<button type="button" class="btn btn-outline-blue btn-sm fun-quiz-next">Try Next →</button>';
+        }
+        scoreEl.textContent = "Score: " + score + " · Streak: " + streak + (streak >= 2 ? " 🔥" : " ✨");
+        fbEl.querySelector(".fun-quiz-next").addEventListener("click", function () {
+          idx = (idx + 1) % QUIZ.length;
+          if (idx === 0) score = 0;
+          renderQuiz();
+        });
+      });
+    });
+
+    renderQuiz();
+  }
+
+  /* ---------- 13. Subtle Playful Sparkle Trail ---------- */
+  if (!prefersReduced) {
+    var lastSparkle = 0;
+    document.addEventListener(
+      "pointermove",
+      function (e) {
+        var now = Date.now();
+        if (now - lastSparkle < 65) return;
+        lastSparkle = now;
+        var dot = document.createElement("div");
+        dot.className = "cv-sparkle";
+        dot.style.left = e.clientX + "px";
+        dot.style.top = e.clientY + "px";
+        dot.style.background = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+        document.body.appendChild(dot);
+        setTimeout(function () { dot.remove(); }, 620);
+      },
+      { passive: true }
+    );
+  }
+})();
