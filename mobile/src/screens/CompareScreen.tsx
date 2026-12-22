@@ -169,7 +169,7 @@ export function CompareScreen() {
                       style={[
                         styles.matchBadge,
                         left.predicted_class === right.predicted_class
-                          ? { backgroundColor: colors.successSoft, borderColor: "#A7F3D0" }
+                          ? { backgroundColor: colors.successSoft, borderColor: "rgba(52, 211, 153, 0.45)" }
                           : { backgroundColor: colors.warningSoft, borderColor: colors.warningBorder },
                       ]}
                     >
@@ -180,7 +180,7 @@ export function CompareScreen() {
                           color:
                             left.predicted_class === right.predicted_class
                               ? colors.success
-                              : "#92400E",
+                              : "#FDE68A",
                         }}
                       >
                         {left.predicted_class === right.predicted_class

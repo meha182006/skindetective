@@ -33,6 +33,28 @@ export function DashboardScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [quizPick, setQuizPick] = useState<"myth" | "fact" | null>(null);
+  const [quizScore, setQuizScore] = useState(0);
+
+  const MINI_QUIZ = [
+    {
+      q: "You don't need sunscreen on cloudy days.",
+      answer: "myth" as const,
+      why: "Up to 80% of UV rays pass through clouds — SPF 30+ works rain or shine!",
+    },
+    {
+      q: "Tracking a mole over months helps spot changes early.",
+      answer: "fact" as const,
+      why: "Spot on! That's the 'E' (Evolution) in the ABCDE guide.",
+    },
+    {
+      q: "Only fair skin tones get UV skin damage.",
+      answer: "myth" as const,
+      why: "All skin tones benefit from daily sun protection.",
+    },
+  ];
+  const currentQ = MINI_QUIZ[quizIdx % MINI_QUIZ.length];
 
   const loadStats = useCallback(async (isRefresh = false) => {
     if (!token) return;
@@ -134,36 +156,44 @@ export function DashboardScreen() {
           </View>
         ) : (
           <>
-            {/* KPI Grid */}
-            <View style={styles.kpiGrid}>
-              <KpiCard
-                icon="images-outline"
-                label="Total Scans"
-                value={String(stats?.total_analyses ?? 0)}
-                tint={colors.primary}
-                bg={colors.primarySoft}
-              />
-              <KpiCard
-                icon="analytics-outline"
-                label="Avg Confidence"
-                value={avgPct}
-                tint={colors.secondary}
-                bg={colors.secondarySoft}
-              />
-              <KpiCard
-                icon="calendar-outline"
-                label="This Week"
-                value={String(thisWeek)}
-                tint="#7C3AED"
-                bg="#F5F3FF"
-              />
-              <KpiCard
-                icon="help-circle-outline"
-                label="Inconclusive"
-                value={String(stats?.uncertain_analyses ?? 0)}
-                tint={colors.warning}
-                bg={colors.warningSoft}
-              />
+            {/* KPI Grid — pixel-perfect 2x2 responsive flex rows */}
+            <View style={styles.kpiRows}>
+              <View style={styles.kpiRow}>
+                <KpiCard
+                  icon="images-outline"
+                  label="Total Scans"
+                  value={String(stats?.total_analyses ?? 0)}
+                  tint={colors.primaryDark}
+                  bg={colors.primarySoft}
+                  accent={colors.primary}
+                />
+                <KpiCard
+                  icon="analytics-outline"
+                  label="Avg Confidence"
+                  value={avgPct}
+                  tint="#7DD3FC"
+                  bg="rgba(56, 189, 248, 0.14)"
+                  accent="#38BDF8"
+                />
+              </View>
+              <View style={styles.kpiRow}>
+                <KpiCard
+                  icon="calendar-outline"
+                  label="This Week"
+                  value={String(thisWeek)}
+                  tint={colors.secondaryDark}
+                  bg={colors.secondarySoft}
+                  accent={colors.secondary}
+                />
+                <KpiCard
+                  icon="help-circle-outline"
+                  label="Inconclusive"
+                  value={String(stats?.uncertain_analyses ?? 0)}
+                  tint={colors.warning}
+                  bg={colors.warningSoft}
+                  accent={colors.warning}
+                />
+              </View>
             </View>
 
             {/* Quick actions */}
@@ -207,6 +237,67 @@ export function DashboardScreen() {
                 </View>
               </View>
               <DistributionBars data={stats?.distribution || []} />
+            </View>
+
+            {/* Fun Interactive Mini-Quiz */}
+            <View style={styles.quizCard}>
+              <View style={styles.quizHead}>
+                <Text style={styles.quizBadge}>MYTH VS FACT</Text>
+                <Text style={styles.quizScore}>Score: {quizScore}</Text>
+              </View>
+              <Text style={styles.quizQ}>{currentQ.q}</Text>
+              <View style={styles.quizBtns}>
+                <TouchableOpacity
+                  style={[
+                    styles.quizBtn,
+                    quizPick === "myth" &&
+                      (currentQ.answer === "myth" ? styles.quizGood : styles.quizBad),
+                  ]}
+                  disabled={quizPick !== null}
+                  onPress={() => {
+                    setQuizPick("myth");
+                    if (currentQ.answer === "myth") setQuizScore((s) => s + 1);
+                  }}
+                >
+                  <Text style={styles.quizBtnText}>Myth</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.quizBtn,
+                    quizPick === "fact" &&
+                      (currentQ.answer === "fact" ? styles.quizGood : styles.quizBad),
+                  ]}
+                  disabled={quizPick !== null}
+                  onPress={() => {
+                    setQuizPick("fact");
+                    if (currentQ.answer === "fact") setQuizScore((s) => s + 1);
+                  }}
+                >
+                  <Text style={styles.quizBtnText}>Fact</Text>
+                </TouchableOpacity>
+              </View>
+              {quizPick ? (
+                <View style={styles.quizFeedbackWrap}>
+                  <Text
+                    style={[
+                      styles.quizFeedback,
+                      { color: quizPick === currentQ.answer ? colors.success : colors.coral },
+                    ]}
+                  >
+                    {quizPick === currentQ.answer ? "Nailed it! " : `Actually a ${currentQ.answer.toUpperCase()}! `}
+                    {currentQ.why}
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.quizNext}
+                    onPress={() => {
+                      setQuizPick(null);
+                      setQuizIdx((i) => i + 1);
+                    }}
+                  >
+                    <Text style={styles.quizNextText}>Next Question</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
             </View>
 
             {/* Recent */}
@@ -270,15 +361,17 @@ function KpiCard({
   value,
   tint,
   bg,
+  accent,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   value: string;
   tint: string;
   bg: string;
+  accent: string;
 }) {
   return (
-    <View style={styles.kpiCard}>
+    <View style={[styles.kpiCard, { borderTopColor: accent }]}>
       <View style={[styles.kpiIcon, { backgroundColor: bg }]}>
         <Ionicons name={icon} size={20} color={tint} />
       </View>
@@ -292,21 +385,23 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: spacing.lg, gap: spacing.lg, paddingBottom: 32 },
   heroCard: {
-    backgroundColor: colors.navy,
+    backgroundColor: "#141B41",
     borderRadius: radius.xl,
     padding: spacing.xl,
+    borderWidth: 1,
+    borderColor: "rgba(99, 102, 241, 0.35)",
     overflow: "hidden",
     position: "relative",
     ...shadow.floating,
   },
   heroGlow: {
     position: "absolute",
-    top: -40,
-    right: -40,
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: "rgba(13, 148, 136, 0.28)",
+    top: -45,
+    right: -45,
+    width: 175,
+    height: 175,
+    borderRadius: 88,
+    backgroundColor: "rgba(20, 184, 166, 0.32)",
   },
   heroTop: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
   heroEyebrow: {
@@ -347,16 +442,64 @@ const styles = StyleSheet.create({
   errorText: { flex: 1, fontSize: 12.5, color: "#991B1B" },
   loadingWrap: { alignItems: "center", paddingVertical: 48, gap: 12 },
   loadingText: { fontSize: 13, color: colors.textMuted },
-  kpiGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  kpiRows: { gap: spacing.md },
+  kpiRow: { flexDirection: "row", gap: spacing.md },
   kpiCard: {
-    width: "47.8%",
+    flex: 1,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
+    borderTopWidth: 3,
     ...shadow.card,
   },
+  quizCard: {
+    backgroundColor: "#161B3A",
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    borderWidth: 1,
+    borderColor: "rgba(129, 140, 248, 0.35)",
+    ...shadow.card,
+  },
+  quizHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
+  quizBadge: {
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 0.9,
+    color: "#FCD34D",
+    backgroundColor: "rgba(251, 191, 36, 0.14)",
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+  },
+  quizScore: { fontSize: 12, fontWeight: "700", color: colors.secondaryDark },
+  quizQ: { fontSize: 16, fontWeight: "700", color: colors.text, lineHeight: 22, marginBottom: spacing.md },
+  quizBtns: { flexDirection: "row", gap: spacing.md },
+  quizBtn: {
+    flex: 1,
+    paddingVertical: 11,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surfaceMuted,
+    alignItems: "center",
+  },
+  quizGood: { borderColor: colors.success, backgroundColor: colors.successSoft },
+  quizBad: { borderColor: colors.coral, backgroundColor: colors.coralSoft },
+  quizBtnText: { fontSize: 14, fontWeight: "700", color: colors.text },
+  quizFeedbackWrap: { marginTop: spacing.md, gap: 8 },
+  quizFeedback: { fontSize: 13, lineHeight: 19, fontWeight: "600" },
+  quizNext: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
+    backgroundColor: colors.secondarySoft,
+    borderWidth: 1,
+    borderColor: colors.secondary,
+  },
+  quizNextText: { fontSize: 12.5, fontWeight: "700", color: colors.secondaryDark },
   kpiIcon: {
     width: 38,
     height: 38,

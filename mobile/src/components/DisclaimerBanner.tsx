@@ -51,17 +51,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#92400E",
+    fontSize: 11.5,
+    fontWeight: "800",
+    color: "#FCD34D",
     marginBottom: 2,
     textTransform: "uppercase",
-    letterSpacing: 0.4,
+    letterSpacing: 0.6,
   },
   body: {
-    fontSize: 12.5,
+    fontSize: 12,
     lineHeight: 17,
-    color: "#78350F",
+    color: "#FDE68A",
   },
   bodyCompact: {
     fontSize: 11.5,

@@ -108,7 +108,7 @@ export function ServerSettingsModal({ visible, currentUrl, onSave, onClose }: Pr
               <Text
                 style={[
                   styles.statusText,
-                  { color: status.ok ? "#065F46" : "#991B1B" },
+                  { color: status.ok ? "#A7F3D0" : "#FECDD3" },
                 ]}
               >
                 {status.msg}
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   statusOk: {
     backgroundColor: colors.successSoft,
     borderWidth: 1,
-    borderColor: "#A7F3D0",
+    borderColor: "rgba(52, 211, 153, 0.4)",
   },
   statusErr: {
     backgroundColor: colors.dangerSoft,

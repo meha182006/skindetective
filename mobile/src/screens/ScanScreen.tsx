@@ -381,14 +381,14 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
   sectionSub: { fontSize: 12, color: colors.textMuted, marginTop: 2, marginBottom: spacing.md },
-  tipsGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.md },
+  tipsGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: spacing.sm, marginTop: spacing.md },
   tipCard: {
-    width: "48.5%",
-    backgroundColor: colors.bg,
+    width: "48.6%",
+    backgroundColor: colors.surfaceMuted,
     borderRadius: radius.md,
     padding: spacing.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
   },
   tipIcon: {
     width: 32,
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.dangerBorder,
   },
-  errorText: { flex: 1, fontSize: 12.5, color: "#991B1B", lineHeight: 17 },
+  errorText: { flex: 1, fontSize: 12.5, color: "#FECDD3", lineHeight: 17 },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: {
     flexDirection: "row",

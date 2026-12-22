@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     fontSize: 12.5,
-    color: "#991B1B",
+    color: "#FECDD3",
     lineHeight: 17,
   },
   label: {

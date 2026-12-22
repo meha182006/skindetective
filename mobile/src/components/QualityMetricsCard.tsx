@@ -61,13 +61,13 @@ export function QualityMetricsCard({ quality, title = "Image Quality Check" }: P
       {problems.map((p, idx) => (
         <View key={`p-${idx}`} style={styles.noteRow}>
           <Ionicons name="close-circle" size={14} color={colors.danger} />
-          <Text style={[styles.noteText, { color: "#991B1B" }]}>{p}</Text>
+          <Text style={[styles.noteText, { color: "#FECDD3" }]}>{p}</Text>
         </View>
       ))}
       {warnings.map((w, idx) => (
         <View key={`w-${idx}`} style={styles.noteRow}>
           <Ionicons name="warning" size={14} color={colors.warning} />
-          <Text style={[styles.noteText, { color: "#92400E" }]}>{w}</Text>
+          <Text style={[styles.noteText, { color: "#FDE68A" }]}>{w}</Text>
         </View>
       ))}
     </View>
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.successSoft,
   },
   badgeErr: {
-    backgroundColor: "#FEE2E2",
+    backgroundColor: colors.dangerSoft,
   },
   badgeText: {
     fontSize: 11,
@@ -125,13 +125,14 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing.sm,
+    justifyContent: "space-between",
+    rowGap: spacing.sm,
   },
   metric: {
-    width: "48%",
-    backgroundColor: colors.bg,
+    width: "48.6%",
+    backgroundColor: colors.surfaceMuted,
     borderRadius: radius.sm,
-    paddingVertical: 7,
+    paddingVertical: 8,
     paddingHorizontal: 10,
   },
   metricLabel: {

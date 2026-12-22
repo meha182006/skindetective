@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
+import { DarkTheme, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ToastBanner } from "./src/components/ToastBanner";
 import { AuthProvider, useAuth } from "./src/context/AuthContext";
@@ -30,18 +30,21 @@ const RootStack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const navTheme = {
-  ...DefaultTheme,
+  ...DarkTheme,
   colors: {
-    ...DefaultTheme.colors,
+    ...DarkTheme.colors,
     background: colors.bg,
     card: colors.surface,
     text: colors.text,
-    primary: colors.primary,
+    primary: colors.primaryDark,
     border: colors.border,
   },
 };
 
 function MainTabs() {
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, Platform.OS === "android" ? 12 : 8);
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -50,14 +53,17 @@ function MainTabs() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          height: 62,
-          paddingBottom: 8,
-          paddingTop: 6,
+          borderTopColor: colors.borderStrong,
+          borderTopWidth: 1,
+          height: 58 + bottomPad,
+          paddingBottom: bottomPad,
+          paddingTop: 8,
+          elevation: 10,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: "600",
+          fontWeight: "700",
+          letterSpacing: 0.2,
         },
         tabBarIcon: ({ color, size, focused }) => {
           let icon: keyof typeof Ionicons.glyphMap = "grid-outline";
@@ -67,7 +73,11 @@ function MainTabs() {
           else if (route.name === "Compare")
             icon = focused ? "git-compare" : "git-compare-outline";
           else if (route.name === "Profile") icon = focused ? "person" : "person-outline";
-          return <Ionicons name={icon} size={size} color={color} />;
+          return (
+            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+              <Ionicons name={icon} size={size - 2} color={color} />
+            </View>
+          );
         },
       })}
     >
@@ -86,7 +96,7 @@ function AppNavigator() {
   if (!isHydrated) {
     return (
       <View style={styles.splash}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.primaryDark} />
         <Text style={styles.splashText}>Loading Derma AI…</Text>
       </View>
     );
@@ -128,7 +138,7 @@ export default function App() {
     <SafeAreaProvider>
       <AuthProvider>
         <RealtimeProvider>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           <AppNavigator />
           <ToastBanner />
         </RealtimeProvider>
@@ -149,5 +159,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: colors.textSecondary,
+  },
+  iconWrap: {
+    paddingHorizontal: 12,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  iconWrapActive: {
+    backgroundColor: colors.primarySoft,
   },
 });

@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.sm,
   },
-  errorText: { flex: 1, fontSize: 12.5, color: "#991B1B" },
+  errorText: { flex: 1, fontSize: 12.5, color: "#FECDD3" },
   label: {
     fontSize: 13,
     fontWeight: "600",

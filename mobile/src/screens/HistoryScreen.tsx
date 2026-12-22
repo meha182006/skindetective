@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.dangerBorder,
   },
-  errorText: { fontSize: 12.5, color: "#991B1B" },
+  errorText: { fontSize: 12.5, color: "#FECDD3" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   list: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md, paddingBottom: 32 },
   card: {

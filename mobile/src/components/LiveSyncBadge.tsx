@@ -14,10 +14,10 @@ export function LiveSyncBadge() {
     ? colors.warningSoft
     : colors.surfaceMuted;
   const borderColor = connected
-    ? "#A7F3D0"
+    ? "rgba(52, 211, 153, 0.45)"
     : connecting
     ? colors.warningBorder
-    : colors.border;
+    : colors.borderStrong;
   const fg = connected
     ? colors.success
     : connecting

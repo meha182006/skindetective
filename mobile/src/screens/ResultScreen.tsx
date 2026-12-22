@@ -161,17 +161,17 @@ export function ResultScreen({ route, navigation }: Props) {
           {record.is_uncertain ? (
             <View style={[styles.badge, { backgroundColor: colors.warningSoft, borderColor: colors.warningBorder }]}>
               <Ionicons name="warning-outline" size={14} color={colors.warning} />
-              <Text style={[styles.badgeText, { color: "#92400E" }]}>Inconclusive Result</Text>
+              <Text style={[styles.badgeText, { color: "#FDE68A" }]}>Inconclusive Result</Text>
             </View>
           ) : (
-            <View style={[styles.badge, { backgroundColor: colors.successSoft, borderColor: "#A7F3D0" }]}>
+            <View style={[styles.badge, { backgroundColor: colors.successSoft, borderColor: "rgba(52, 211, 153, 0.4)" }]}>
               <Ionicons name="checkmark-circle-outline" size={14} color={colors.success} />
-              <Text style={[styles.badgeText, { color: "#065F46" }]}>Clear Prediction</Text>
+              <Text style={[styles.badgeText, { color: "#A7F3D0" }]}>Clear Prediction</Text>
             </View>
           )}
           {record.severity_label ? (
-            <View style={[styles.badge, { backgroundColor: colors.secondarySoft, borderColor: "#BAE6FD" }]}>
-              <Text style={[styles.badgeText, { color: colors.secondary }]}>
+            <View style={[styles.badge, { backgroundColor: colors.secondarySoft, borderColor: "rgba(129, 140, 248, 0.4)" }]}>
+              <Text style={[styles.badgeText, { color: colors.secondaryDark }]}>
                 {record.severity_label}
               </Text>
             </View>
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   uncertainNote: {
     marginTop: spacing.md,
     fontSize: 12.5,
-    color: "#92400E",
+    color: "#FDE68A",
     lineHeight: 18,
     backgroundColor: colors.warningSoft,
     padding: spacing.md,
