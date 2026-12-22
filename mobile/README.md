@@ -25,7 +25,7 @@ Educational skin health analysis mobile app built with **React Native (Expo + Ty
 1. **Run the friend's website normally** (either locally with `python run_server.py` or wherever it is deployed online).
 2. **Start Derma AI:**
    ```powershell
-   cd C:\Users\sudee\.gemini\antigravity\scratch\derma-ai
+   cd mobile
    npx expo start
    ```
 3. **Scan the QR code** with **Expo Go** on Android.
@@ -37,7 +37,7 @@ Educational skin health analysis mobile app built with **React Native (Expo + Ty
 An `eas.json` with a `preview` APK profile is included:
 
 ```powershell
-cd C:\Users\sudee\.gemini\antigravity\scratch\derma-ai
+cd mobile
 npx eas-cli login
 npx eas-cli build --platform android --profile preview
 ```
