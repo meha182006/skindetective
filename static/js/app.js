@@ -43,7 +43,7 @@
   } catch (e) {
     savedTheme = null;
   }
-  applyTheme(savedTheme === "dark" ? "dark" : "light");
+  applyTheme(savedTheme === "light" ? "light" : "dark");
 
   if (darkToggle) {
     darkToggle.addEventListener("click", function () {

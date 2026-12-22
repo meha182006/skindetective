@@ -722,25 +722,4 @@
 
     renderQuiz();
   }
-
-  /* ---------- 13. Subtle Playful Sparkle Trail ---------- */
-  if (!prefersReduced) {
-    var lastSparkle = 0;
-    document.addEventListener(
-      "pointermove",
-      function (e) {
-        var now = Date.now();
-        if (now - lastSparkle < 65) return;
-        lastSparkle = now;
-        var dot = document.createElement("div");
-        dot.className = "cv-sparkle";
-        dot.style.left = e.clientX + "px";
-        dot.style.top = e.clientY + "px";
-        dot.style.background = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
-        document.body.appendChild(dot);
-        setTimeout(function () { dot.remove(); }, 620);
-      },
-      { passive: true }
-    );
-  }
 })();
