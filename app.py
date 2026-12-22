@@ -129,18 +129,19 @@ def ensure_database():
 
     with app.app_context():
         db.create_all()
-        from sqlalchemy import text
-        with db.engine.begin() as conn:
-            cols = [row[0] for row in conn.execute(text("SHOW COLUMNS FROM users"))]
-            migrations = (
-                ("full_name", "ALTER TABLE users ADD COLUMN full_name VARCHAR(120) NULL"),
-                ("created_at", "ALTER TABLE users ADD COLUMN created_at DATETIME NULL"),
-                ("is_admin", "ALTER TABLE users ADD COLUMN is_admin TINYINT(1) NOT NULL DEFAULT 0"),
-            )
-            for column, ddl in migrations:
-                if column not in cols:
-                    conn.execute(text(ddl))
-                    app.logger.info("Applied additive migration: %s", column)
+        if db.engine.dialect.name == "mysql":
+            from sqlalchemy import text
+            with db.engine.begin() as conn:
+                cols = [row[0] for row in conn.execute(text("SHOW COLUMNS FROM users"))]
+                migrations = (
+                    ("full_name", "ALTER TABLE users ADD COLUMN full_name VARCHAR(120) NULL"),
+                    ("created_at", "ALTER TABLE users ADD COLUMN created_at DATETIME NULL"),
+                    ("is_admin", "ALTER TABLE users ADD COLUMN is_admin TINYINT(1) NOT NULL DEFAULT 0"),
+                )
+                for column, ddl in migrations:
+                    if column not in cols:
+                        conn.execute(text(ddl))
+                        app.logger.info("Applied additive migration: %s", column)
 
 
 # ----------------------------------------------------------------------------
