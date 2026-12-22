@@ -2477,3 +2477,269 @@ body.app-shell .main {
 [data-theme="dark"] .disclaimer-strip {
   color: #FDE68A !important;
 }
+
+/* =========================================================================
+   Clean Balanced About Page Cluster (v10 — Dark & Light friendly)
+   ========================================================================= */
+.about-page {
+  padding-top: 3.2rem !important;
+  padding-bottom: 3rem !important;
+}
+
+.about-hero {
+  max-width: 760px;
+  margin: 0 auto 2.5rem;
+}
+
+.about-title {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  font-size: clamp(2.15rem, 4.4vw, 3.35rem) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.02em;
+  margin: 1rem 0 0.85rem;
+  color: var(--ink);
+}
+
+.about-sub {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 600px;
+  margin: 0 auto 1.6rem;
+}
+
+.about-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .about-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.about-metric {
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.about-metric strong {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--blue-dark);
+}
+
+.about-metric span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.about-card {
+  padding: 24px !important;
+}
+
+.about-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.about-icon-teal { background: rgba(20, 184, 166, 0.14) !important; color: #0F766E !important; border: 1px solid rgba(20, 184, 166, 0.3) !important; }
+.about-icon-indigo { background: rgba(99, 102, 241, 0.14) !important; color: #4F46E5 !important; border: 1px solid rgba(99, 102, 241, 0.3) !important; }
+.about-icon-sky { background: rgba(14, 165, 233, 0.14) !important; color: #0284C7 !important; border: 1px solid rgba(14, 165, 233, 0.3) !important; }
+
+[data-theme="dark"] .about-icon-teal { color: #5EEAD4 !important; }
+[data-theme="dark"] .about-icon-indigo { color: #A5B4FC !important; }
+[data-theme="dark"] .about-icon-sky { color: #7DD3FC !important; }
+
+.about-body {
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--muted);
+  margin-bottom: 1.35rem;
+}
+
+/* Clean 4-step pipeline strip */
+.about-pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.about-pipe-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.about-pipe-node i {
+  color: var(--teal);
+}
+
+.about-pipe-arrow {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 575.98px) {
+  .about-pipe-arrow { display: none; }
+  .about-pipe-node { flex: 1 1 45%; justify-content: center; }
+}
+
+/* 2x2 Project Info Grid */
+.about-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.about-info-tile {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.about-info-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.about-info-tile strong {
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+/* Clean grouped Technology Stack pills */
+.about-stack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 767.98px) {
+  .about-stack-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.about-stack-group {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.about-stack-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.tech-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.tech-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  background: var(--card) !important;
+  border: 1px solid var(--line-strong) !important;
+  font-size: 0.79rem !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.tech-chip i {
+  color: var(--teal);
+  font-size: 0.85rem;
+}
+
+.tech-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--teal) !important;
+}
+
+/* Neat 2-column Feature Highlights checklist */
+.about-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 767.98px) {
+  .about-features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.about-feat-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.about-feat-item i {
+  color: #10B981;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.about-feat-item:hover {
+  border-color: rgba(45, 212, 191, 0.5);
+  transform: translateX(3px);
+}

@@ -2,60 +2,176 @@
 {% block title %}About &amp; Contact{% endblock %}
 
 {% block content %}
-<section class="section container">
-  <div class="text-center section-head">
-    <span class="hero-badge"><i class="bi bi-info-circle"></i> About the project</span>
-    <h2 class="section-title">AI-Based Skin Disease Detection and Smart Skin Health Analysis System</h2>
-    <p class="section-sub">A final-year healthcare platform combining deep learning, explainable AI and modern web engineering.</p>
+<section class="section container about-page">
+
+  <!-- Clean, balanced header -->
+  <div class="text-center about-hero">
+    <span class="hero-badge"><i class="bi bi-stars"></i> About the Project</span>
+    <h1 class="about-title">Smart Skin Health Analysis,<br><span class="text-gradient">Explained Simply</span></h1>
+    <p class="about-sub">
+      A final-year educational platform combining deep learning, explainable Grad-CAM heatmaps,
+      real-time mobile sync, and thoughtful interface design.
+    </p>
+
+    <div class="about-metrics">
+      <div class="about-metric"><strong>9</strong><span>AI Classes</span></div>
+      <div class="about-metric"><strong>MobileNetV2</strong><span>Deep Learning</span></div>
+      <div class="about-metric"><strong>Grad-CAM</strong><span>Explainability</span></div>
+      <div class="about-metric"><strong>Web + App</strong><span>Live Sync</span></div>
+    </div>
   </div>
 
-  <div class="row g-4">
-    <div class="col-lg-6">
-      <div class="panel-card h-100">
-        <h5 class="panel-title"><i class="bi bi-bullseye me-2 text-teal"></i>Our mission</h5>
-        <p class="mb-3">Make early skin-cancer awareness accessible. The platform lets anyone upload a lesion photo and receive an instant, explainable educational classification, together with the educational context needed to understand it and act responsibly.</p>
-        <h5 class="panel-title mt-4"><i class="bi bi-cpu me-2 text-blue"></i>Technology stack</h5>
-        <div class="tech-chips">
-          <span class="tech-chip"><i class="bi bi-filetype-py"></i> Python · Flask</span>
-          <span class="tech-chip"><i class="bi bi-diagram-3"></i> TensorFlow · Keras (MobileNetV2)</span>
-          <span class="tech-chip"><i class="bi bi-fire"></i> Grad-CAM explainability</span>
-          <span class="tech-chip"><i class="bi bi-camera"></i> OpenCV quality checks</span>
-          <span class="tech-chip"><i class="bi bi-database"></i> MySQL · XAMPP</span>
-          <span class="tech-chip"><i class="bi bi-bootstrap"></i> Bootstrap 5 · Chart.js</span>
-          <span class="tech-chip"><i class="bi bi-file-earmark-pdf"></i> ReportLab reports</span>
+  <!-- Row 1: Balanced Mission + Project Info cards -->
+  <div class="row g-4 mt-2">
+    <div class="col-lg-7">
+      <div class="panel-card about-card h-100">
+        <div class="about-card-head">
+          <div class="feature-icon about-icon-teal"><i class="bi bi-bullseye"></i></div>
+          <div>
+            <h5 class="panel-title mb-0">Our Mission</h5>
+            <div class="panel-sub">Making early skin-health awareness clear &amp; accessible</div>
+          </div>
+        </div>
+        <p class="about-body">
+          Upload a skin lesion photo and receive an instant educational classification alongside
+          visual Grad-CAM heatmaps showing which regions influenced the model — paired with
+          quality checks, symptom context, and downloadable PDF reports so users can learn
+          responsibly and know when to consult a dermatologist.
+        </p>
+
+        <div class="about-pipeline">
+          <div class="about-pipe-node"><i class="bi bi-camera"></i><span>1. Upload &amp; QC</span></div>
+          <i class="bi bi-arrow-right about-pipe-arrow"></i>
+          <div class="about-pipe-node"><i class="bi bi-cpu"></i><span>2. AI Model</span></div>
+          <i class="bi bi-arrow-right about-pipe-arrow"></i>
+          <div class="about-pipe-node"><i class="bi bi-fire"></i><span>3. Grad-CAM</span></div>
+          <i class="bi bi-arrow-right about-pipe-arrow"></i>
+          <div class="about-pipe-node"><i class="bi bi-file-earmark-pdf"></i><span>4. PDF &amp; Sync</span></div>
         </div>
       </div>
     </div>
 
-    <div class="col-lg-6">
-      <div class="panel-card h-100">
-        <h5 class="panel-title"><i class="bi bi-envelope-paper me-2 text-teal"></i>Contact</h5>
-        <ul class="side-list">
-          <li><i class="bi bi-person-circle"></i> Project author: <strong>Meha</strong></li>
-          <li><i class="bi bi-mortarboard"></i> Final-year academic demonstration project</li>
-          <li><i class="bi bi-geo-alt"></i> Supported locally on XAMPP (Apache / MySQL)</li>
-          <li><i class="bi bi-shield-check"></i> Data stays on your local machine during the demo</li>
-        </ul>
+    <div class="col-lg-5">
+      <div class="panel-card about-card h-100">
+        <div class="about-card-head">
+          <div class="feature-icon about-icon-indigo"><i class="bi bi-person-badge"></i></div>
+          <div>
+            <h5 class="panel-title mb-0">Project Details</h5>
+            <div class="panel-sub">Author &amp; demonstration environment</div>
+          </div>
+        </div>
 
-        <h5 class="panel-title mt-4"><i class="bi bi-list-check me-2 text-blue"></i>Feature highlights</h5>
-        <ul class="side-list">
-          <li><i class="bi bi-check-circle-fill"></i> Nine-class AI detection with confidence scoring</li>
-          <li><i class="bi bi-check-circle-fill"></i> Grad-CAM heatmap explainability</li>
-          <li><i class="bi bi-check-circle-fill"></i> OpenCV image quality validation</li>
-          <li><i class="bi bi-check-circle-fill"></i> Symptom questionnaire and uncertain-result handling</li>
-          <li><i class="bi bi-check-circle-fill"></i> History, report comparison and PDF export</li>
-          <li><i class="bi bi-check-circle-fill"></i> Educational chatbot and disease library</li>
-          <li><i class="bi bi-check-circle-fill"></i> Chart.js user and admin dashboards</li>
-        </ul>
+        <div class="about-info-grid">
+          <div class="about-info-tile">
+            <span class="about-info-label"><i class="bi bi-person-circle me-1"></i> Author</span>
+            <strong>Meha</strong>
+          </div>
+          <div class="about-info-tile">
+            <span class="about-info-label"><i class="bi bi-mortarboard me-1"></i> Type</span>
+            <strong>Final-Year Project</strong>
+          </div>
+          <div class="about-info-tile">
+            <span class="about-info-label"><i class="bi bi-database me-1"></i> Database</span>
+            <strong>MySQL / SQLite</strong>
+          </div>
+          <div class="about-info-tile">
+            <span class="about-info-label"><i class="bi bi-shield-check me-1"></i> Privacy</span>
+            <strong>Local Demo Storage</strong>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="disclaimer-strip mt-5">
+  <!-- Row 2: Clean grouped Technology Stack -->
+  <div class="panel-card about-card mt-4">
+    <div class="about-card-head mb-3">
+      <div class="feature-icon about-icon-sky"><i class="bi bi-layers"></i></div>
+      <div>
+        <h5 class="panel-title mb-0">Technology Stack</h5>
+        <div class="panel-sub">Organized by layer — zero clutter</div>
+      </div>
+    </div>
+
+    <div class="about-stack-grid">
+      <div class="about-stack-group">
+        <div class="about-stack-label">Backend &amp; Data</div>
+        <div class="tech-chips">
+          <span class="tech-chip"><i class="bi bi-filetype-py"></i> Python</span>
+          <span class="tech-chip"><i class="bi bi-hdd-network"></i> Flask</span>
+          <span class="tech-chip"><i class="bi bi-database"></i> MySQL / XAMPP</span>
+          <span class="tech-chip"><i class="bi bi-file-earmark-pdf"></i> ReportLab PDF</span>
+        </div>
+      </div>
+
+      <div class="about-stack-group">
+        <div class="about-stack-label">AI &amp; Computer Vision</div>
+        <div class="tech-chips">
+          <span class="tech-chip"><i class="bi bi-diagram-3"></i> TensorFlow 2.18</span>
+          <span class="tech-chip"><i class="bi bi-cpu"></i> Keras MobileNetV2</span>
+          <span class="tech-chip"><i class="bi bi-fire"></i> Grad-CAM</span>
+          <span class="tech-chip"><i class="bi bi-camera"></i> OpenCV QC</span>
+        </div>
+      </div>
+
+      <div class="about-stack-group">
+        <div class="about-stack-label">Web Interface</div>
+        <div class="tech-chips">
+          <span class="tech-chip"><i class="bi bi-bootstrap"></i> Bootstrap 5</span>
+          <span class="tech-chip"><i class="bi bi-graph-up"></i> Chart.js</span>
+          <span class="tech-chip"><i class="bi bi-palette"></i> Custom Dark/Light UI</span>
+        </div>
+      </div>
+
+      <div class="about-stack-group">
+        <div class="about-stack-label">Mobile App</div>
+        <div class="tech-chips">
+          <span class="tech-chip"><i class="bi bi-phone"></i> Derma AI (Expo)</span>
+          <span class="tech-chip"><i class="bi bi-filetype-tsx"></i> React Native + TS</span>
+          <span class="tech-chip"><i class="bi bi-arrow-repeat"></i> Same-Wi-Fi Sync</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: Crisp 2-column Feature Highlights grid -->
+  <div class="panel-card about-card mt-4">
+    <div class="about-card-head mb-3">
+      <div class="feature-icon about-icon-teal"><i class="bi bi-stars"></i></div>
+      <div>
+        <h5 class="panel-title mb-0">Feature Highlights</h5>
+        <div class="panel-sub">Everything built into the web &amp; mobile experience</div>
+      </div>
+    </div>
+
+    <div class="about-features-grid">
+      <div class="about-feat-item"><i class="bi bi-check-circle-fill"></i><span>9-class AI classification with confidence scoring</span></div>
+      <div class="about-feat-item"><i class="bi bi-check-circle-fill"></i><span>Interactive Grad-CAM heatmap explainability</span></div>
+      <div class="about-feat-item"><i class="bi bi-check-circle-fill"></i><span>OpenCV image quality &amp; blur validation</span></div>
+      <div class="about-feat-item"><i class="bi bi-check-circle-fill"></i><span>Symptom questionnaire &amp; inconclusive warnings</span></div>
+      <div class="about-feat-item"><i class="bi bi-check-circle-fill"></i><span>History search, side-by-side compare &amp; PDF export</span></div>
+      <div class="about-feat-item"><i class="bi bi-check-circle-fill"></i><span>Interactive ABCDE guide &amp; skin trivia mini-quiz</span></div>
+      <div class="about-feat-item"><i class="bi bi-check-circle-fill"></i><span>Educational AI skin-health chatbot</span></div>
+      <div class="about-feat-item"><i class="bi bi-check-circle-fill"></i><span>Chart.js user &amp; admin analytics dashboards</span></div>
+    </div>
+  </div>
+
+  <!-- Clean Disclaimer + CTA -->
+  <div class="disclaimer-strip mt-4">
     <div class="container d-flex align-items-center gap-3">
       <i class="bi bi-shield-exclamation fs-2"></i>
       <div><strong>Disclaimer:</strong> {{ disclaimer }}</div>
     </div>
   </div>
+
+  <div class="text-center mt-4 d-flex flex-wrap justify-content-center gap-3">
+    <a href="{{ url_for('library') }}" class="btn btn-outline-blue px-4"><i class="bi bi-journal-medical me-2"></i>Explore Disease Library</a>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('dashboard') }}" class="btn btn-teal px-4"><i class="bi bi-speedometer2 me-2"></i>Open Dashboard</a>
+    {% else %}
+    <a href="{{ url_for('register_page') }}" class="btn btn-teal px-4"><i class="bi bi-rocket-takeoff me-2"></i>Get Started Free</a>
+    {% endif %}
+  </div>
+
 </section>
 {% endblock %}
