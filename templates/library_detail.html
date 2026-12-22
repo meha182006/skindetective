@@ -19,7 +19,7 @@
         <div class="detail-section"><h5><i class="bi bi-question-circle me-2"></i>Possible causes</h5><ul>{% for s in disease.causes %}<li>{{ s }}</li>{% endfor %}</ul></div>
         <div class="detail-section"><h5><i class="bi bi-geo-alt me-2"></i>Commonly affected areas</h5><ul>{% for s in disease.affected_areas %}<li>{{ s }}</li>{% endfor %}</ul></div>
         <div class="detail-section"><h5><i class="bi bi-shield-check me-2"></i>Prevention tips</h5><ul>{% for s in disease.prevention %}<li>{{ s }}</li>{% endfor %}</ul></div>
-        <div class="detail-section"><h5><i class="bi bi-exposure me-2"></i>Risk factors</h5><ul>{% for s in disease.risk_factors %}<li>{{ s }}</li>{% endfor %}</ul></div>
+        <div class="detail-section"><h5><i class="bi bi-exclamation-diamond me-2"></i>Risk factors</h5><ul>{% for s in disease.risk_factors %}<li>{{ s }}</li>{% endfor %}</ul></div>
         <div class="detail-section"><h5><i class="bi bi-heart-pulse me-2"></i>Self-care guidance</h5><ul>{% for s in disease.self_care %}<li>{{ s }}</li>{% endfor %}</ul></div>
         <div class="detail-section"><h5><i class="bi bi-calendar2-week me-2"></i>See a doctor if</h5><ul>{% for s in disease.see_doctor_if %}<li>{{ s }}</li>{% endfor %}</ul></div>
       </div>

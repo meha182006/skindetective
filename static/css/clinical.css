@@ -2413,3 +2413,67 @@ body.app-shell .main {
 .disclaimer-strip {
   line-height: 1.55;
 }
+
+/* Library live search & severity filter pills (v9) */
+.library-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(18, 24, 48, 0.86);
+  border: 1px solid var(--line-strong);
+}
+
+[data-theme="light"] .library-filter-bar {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.library-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lib-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.lib-pill:hover {
+  border-color: var(--teal);
+  color: var(--ink);
+}
+
+.lib-pill.active {
+  background: linear-gradient(135deg, #0D9488 0%, #6366F1 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.library-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.library-card .link-more {
+  margin-top: auto;
+}
+
+.disclaimer-strip strong {
+  color: inherit;
+}
+
+[data-theme="dark"] .disclaimer-strip {
+  color: #FDE68A !important;
+}

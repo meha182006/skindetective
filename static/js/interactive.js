@@ -723,3 +723,37 @@
     renderQuiz();
   }
 })();
+
+/* ---------- 14. Library Live Search & Severity Filter ---------- */
+(function () {
+  var search = document.getElementById("librarySearch");
+  var pillsWrap = document.getElementById("libraryPills");
+  var items = Array.prototype.slice.call(document.querySelectorAll(".library-grid-item"));
+  if (!search || !pillsWrap || !items.length) return;
+
+  var activeSev = "all";
+
+  function applyLibraryFilter() {
+    var q = search.value.trim().toLowerCase();
+    items.forEach(function (el) {
+      var lbl = el.getAttribute("data-label") || "";
+      var sum = el.getAttribute("data-summary") || "";
+      var sev = el.getAttribute("data-sev") || "";
+      var matchSev = activeSev === "all" || sev === activeSev;
+      var matchQ = !q || lbl.indexOf(q) >= 0 || sum.indexOf(q) >= 0;
+      el.style.display = matchSev && matchQ ? "" : "none";
+    });
+  }
+
+  search.addEventListener("input", applyLibraryFilter);
+  pillsWrap.querySelectorAll(".lib-pill").forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      pillsWrap.querySelectorAll(".lib-pill").forEach(function (p) {
+        p.classList.remove("active");
+      });
+      pill.classList.add("active");
+      activeSev = pill.getAttribute("data-sev") || "all";
+      applyLibraryFilter();
+    });
+  });
+})();
