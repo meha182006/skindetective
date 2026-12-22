@@ -50,22 +50,27 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primaryDark,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarInactiveTintColor: "#71717A",
+        tabBarIconStyle: {
+          width: 52,
+          height: 30,
+        },
         tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.borderStrong,
+          backgroundColor: "#090608",
+          borderTopColor: "rgba(224, 82, 127, 0.28)",
           borderTopWidth: 1,
-          height: 58 + bottomPad,
+          height: 62 + bottomPad,
           paddingBottom: bottomPad,
           paddingTop: 8,
-          elevation: 10,
+          elevation: 16,
         },
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: "700",
           letterSpacing: 0.2,
+          marginTop: 2,
         },
-        tabBarIcon: ({ color, size, focused }) => {
+        tabBarIcon: ({ color, focused }) => {
           let icon: keyof typeof Ionicons.glyphMap = "grid-outline";
           if (route.name === "Dashboard") icon = focused ? "grid" : "grid-outline";
           else if (route.name === "Scan") icon = focused ? "camera" : "camera-outline";
@@ -75,7 +80,7 @@ function MainTabs() {
           else if (route.name === "Profile") icon = focused ? "person" : "person-outline";
           return (
             <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <Ionicons name={icon} size={size - 2} color={color} />
+              <Ionicons name={icon} size={21} color={focused ? "#FFFFFF" : color} />
             </View>
           );
         },
@@ -160,12 +165,17 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.textSecondary,
   },
+  // Explicit fixed width/height prevents React Navigation from clipping icons horizontally
   iconWrap: {
-    paddingHorizontal: 12,
-    paddingVertical: 3,
-    borderRadius: 999,
+    width: 48,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
   },
   iconWrapActive: {
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.bloodMoon,
+    borderWidth: 1,
+    borderColor: "rgba(242, 106, 147, 0.55)",
   },
 });

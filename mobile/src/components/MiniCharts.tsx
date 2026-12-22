@@ -8,34 +8,54 @@ export function WeeklyBarChart({ data }: { data: WeeklyPoint[] }) {
   const maxVal = Math.max(1, ...data.map((d) => d.value));
 
   return (
-    <View style={styles.barWrap}>
-      {data.map((point, idx) => {
-        const heightPct = Math.max(8, Math.round((point.value / maxVal) * 100));
-        const isCurrent = idx === data.length - 1;
-        return (
-          <View key={`${point.label}-${idx}`} style={styles.barCol}>
-            <Text style={styles.barCount}>{point.value}</Text>
-            <View style={styles.barTrack}>
-              <View
+    <View style={styles.container}>
+      <View style={styles.gridLines} pointerEvents="none">
+        <View style={styles.gridLine} />
+        <View style={styles.gridLine} />
+        <View style={styles.gridLine} />
+      </View>
+      <View style={styles.barWrap}>
+        {data.map((point, idx) => {
+          const heightPct = Math.max(10, Math.round((point.value / maxVal) * 100));
+          const isCurrent = idx === data.length - 1;
+          return (
+            <View key={`${point.label}-${idx}`} style={styles.barCol}>
+              <Text
                 style={[
-                  styles.barFill,
-                  {
-                    height: `${point.value === 0 ? 6 : heightPct}%`,
-                    backgroundColor: isCurrent
-                      ? colors.primary
-                      : point.value === 0
-                      ? colors.border
-                      : colors.secondary,
-                  },
+                  styles.barCount,
+                  isCurrent && { color: colors.primaryDark, fontWeight: "800" },
                 ]}
-              />
+              >
+                {point.value}
+              </Text>
+              <View style={[styles.barTrack, isCurrent && styles.barTrackActive]}>
+                <View
+                  style={[
+                    styles.barFill,
+                    {
+                      height: `${point.value === 0 ? 7 : heightPct}%`,
+                      backgroundColor: isCurrent
+                        ? colors.primaryDark
+                        : point.value === 0
+                        ? "#2A1820"
+                        : colors.bloodMoon,
+                    },
+                  ]}
+                />
+              </View>
+              <Text
+                style={[
+                  styles.barLabel,
+                  isCurrent && { color: colors.text, fontWeight: "700" },
+                ]}
+                numberOfLines={1}
+              >
+                {point.label.split(" ")[0]}
+              </Text>
             </View>
-            <Text style={styles.barLabel} numberOfLines={1}>
-              {point.label.split(" ")[0]}
-            </Text>
-          </View>
-        );
-      })}
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -44,7 +64,7 @@ export function DistributionBars({ data }: { data: DistributionPoint[] }) {
   if (!data.length) {
     return (
       <Text style={styles.emptyText}>
-        Run a scan to see your class breakdown across the 9 categories.
+        Run your first scan to light up your distribution across all 9 skin categories.
       </Text>
     );
   }
@@ -85,12 +105,29 @@ export function DistributionBars({ data }: { data: DistributionPoint[] }) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    position: "relative",
+    height: 140,
+    justifyContent: "flex-end",
+  },
+  gridLines: {
+    position: "absolute",
+    top: 22,
+    bottom: 24,
+    left: 0,
+    right: 0,
+    justifyContent: "space-between",
+  },
+  gridLine: {
+    height: 1,
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+  },
   barWrap: {
     flexDirection: "row",
     alignItems: "flex-end",
     justifyContent: "space-between",
-    height: 132,
-    paddingTop: spacing.sm,
+    height: 138,
+    paddingTop: spacing.xs,
   },
   barCol: {
     flex: 1,
@@ -98,26 +135,31 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   barCount: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: "600",
     color: colors.textMuted,
-    marginBottom: 4,
+    marginBottom: 5,
   },
   barTrack: {
     flex: 1,
-    width: "54%",
+    width: "56%",
     maxWidth: 24,
     justifyContent: "flex-end",
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: "#140D11",
     borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.06)",
     overflow: "hidden",
+  },
+  barTrackActive: {
+    borderColor: "rgba(242, 106, 147, 0.35)",
   },
   barFill: {
     width: "100%",
     borderRadius: radius.sm,
   },
   barLabel: {
-    fontSize: 10,
+    fontSize: 10.5,
     color: colors.textMuted,
     marginTop: 6,
   },
@@ -145,20 +187,20 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   distLabel: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: "600",
     color: colors.text,
     flex: 1,
   },
   distValue: {
     fontSize: 12,
-    fontWeight: "600",
-    color: colors.textMuted,
+    fontWeight: "700",
+    color: colors.textSecondary,
   },
   distTrack: {
     height: 8,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: "#1A1015",
     overflow: "hidden",
   },
   distFill: {
@@ -168,6 +210,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 13,
     color: colors.textMuted,
-    paddingVertical: spacing.sm,
+    lineHeight: 19,
+    paddingVertical: spacing.xs,
   },
 });

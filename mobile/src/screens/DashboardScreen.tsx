@@ -23,6 +23,29 @@ import { RootStackParamList } from "../navigation/types";
 import { colors, radius, shadow, spacing } from "../theme";
 import { UserStats } from "../types";
 
+const MINI_QUIZ = [
+  {
+    q: "You don't need sunscreen on cloudy days.",
+    answer: "myth" as const,
+    why: "Up to 80% of UV rays pass through clouds — SPF 30+ works rain or shine!",
+  },
+  {
+    q: "Tracking a mole over months helps spot changes early.",
+    answer: "fact" as const,
+    why: "Spot on! That's the 'E' (Evolution) in the ABCDE guide.",
+  },
+  {
+    q: "Only fair skin tones get UV skin damage.",
+    answer: "myth" as const,
+    why: "Every skin tone can develop UV damage — daily protection helps everyone.",
+  },
+  {
+    q: "An AI demo app replaces a dermatologist's diagnosis.",
+    answer: "myth" as const,
+    why: "AI demos are for education only — always consult a dermatologist.",
+  },
+];
+
 export function DashboardScreen() {
   const { serverUrl, token, user } = useAuth();
   const { lastSyncedAt, subscribeStatsUpdated, subscribeAnalysisCreated, subscribeAnalysisDeleted } =
@@ -33,27 +56,12 @@ export function DashboardScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
   const [quizIdx, setQuizIdx] = useState(0);
   const [quizPick, setQuizPick] = useState<"myth" | "fact" | null>(null);
   const [quizScore, setQuizScore] = useState(0);
+  const [quizStreak, setQuizStreak] = useState(0);
 
-  const MINI_QUIZ = [
-    {
-      q: "You don't need sunscreen on cloudy days.",
-      answer: "myth" as const,
-      why: "Up to 80% of UV rays pass through clouds — SPF 30+ works rain or shine!",
-    },
-    {
-      q: "Tracking a mole over months helps spot changes early.",
-      answer: "fact" as const,
-      why: "Spot on! That's the 'E' (Evolution) in the ABCDE guide.",
-    },
-    {
-      q: "Only fair skin tones get UV skin damage.",
-      answer: "myth" as const,
-      why: "All skin tones benefit from daily sun protection.",
-    },
-  ];
   const currentQ = MINI_QUIZ[quizIdx % MINI_QUIZ.length];
 
   const loadStats = useCallback(async (isRefresh = false) => {
@@ -96,51 +104,73 @@ export function DashboardScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView
         contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => loadStats(true)}
-            tintColor={colors.primary}
+            tintColor={colors.primaryDark}
           />
         }
       >
-        {/* Clinical Hero Banner */}
+        {/* Blood Moon Eclipse Hero Card (Sonara-inspired OLED luxury) */}
         <View style={styles.heroCard}>
-          <View style={styles.heroGlow} pointerEvents="none" />
+          <View style={styles.eclipseOuter} pointerEvents="none" />
+          <View style={styles.eclipseInner} pointerEvents="none" />
+
           <View style={styles.heroTop}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.heroEyebrow}>DERMA AI · CLINICAL OVERVIEW</Text>
+              <Text style={styles.heroEyebrow}>DERMA AI · BLOOD MOON</Text>
               <Text style={styles.heroGreeting}>
-                Hello, {user?.full_name?.split(" ")[0] || "Learner"}
+                Hey, {user?.full_name?.split(" ")[0] || "Explorer"}
               </Text>
               <Text style={styles.heroSub}>
                 {lastSyncedAt
-                  ? `Database synced at ${lastSyncedAt}`
-                  : "Connected to your Skin Detective account"}
+                  ? `Synced live · ${lastSyncedAt}`
+                  : "Connected to Skin Detective DB"}
               </Text>
             </View>
             <LiveSyncBadge />
           </View>
-          {stats?.last_analysis ? (
+
+          <View style={styles.heroStatsStrip}>
+            <View>
+              <Text style={styles.heroBigNum}>{stats?.total_analyses ?? 0}</Text>
+              <Text style={styles.heroBigLabel}>Total Scans</Text>
+            </View>
+            <View style={styles.heroDivider} />
+            <View>
+              <Text style={styles.heroBigNum}>{avgPct}</Text>
+              <Text style={styles.heroBigLabel}>Avg Confidence</Text>
+            </View>
+            <View style={styles.heroDivider} />
+            <View>
+              <Text style={styles.heroBigNum}>{thisWeek}</Text>
+              <Text style={styles.heroBigLabel}>This Week</Text>
+            </View>
+          </View>
+
+          <View style={styles.heroCtaRow}>
             <TouchableOpacity
-              style={styles.heroLatest}
-              onPress={() =>
-                navigation.navigate("Result", { analysisId: stats.last_analysis!.id })
-              }
+              style={styles.heroBtnPrimary}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate("MainTabs", { screen: "Scan" })}
             >
-              <View style={{ flex: 1 }}>
-                <Text style={styles.heroLatestLabel}>Latest Scan</Text>
-                <Text style={styles.heroLatestValue} numberOfLines={1}>
-                  {stats.last_analysis.predicted_class} ·{" "}
-                  {(stats.last_analysis.confidence * 100).toFixed(1)}%
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#CCFBF1" />
+              <Ionicons name="camera" size={18} color="#FFFFFF" />
+              <Text style={styles.heroBtnPrimaryText}>Guided Scan</Text>
             </TouchableOpacity>
-          ) : null}
+            <TouchableOpacity
+              style={styles.heroBtnSecondary}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate("MainTabs", { screen: "Compare" })}
+            >
+              <Ionicons name="git-compare" size={18} color="#FFFFFF" />
+              <Text style={styles.heroBtnSecondaryText}>Compare</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
-        <DisclaimerBanner />
+        <DisclaimerBanner compact />
 
         {error ? (
           <View style={styles.errorCard}>
@@ -151,42 +181,70 @@ export function DashboardScreen() {
 
         {loading ? (
           <View style={styles.loadingWrap}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.loadingText}>Syncing analytics from database…</Text>
+            <ActivityIndicator size="large" color={colors.primaryDark} />
+            <Text style={styles.loadingText}>Syncing from database…</Text>
           </View>
         ) : (
           <>
-            {/* KPI Grid — pixel-perfect 2x2 responsive flex rows */}
+            {/* Quick Pill Actions */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.pillStrip}
+            >
+              <QuickPill
+                icon="scan"
+                label="Scan"
+                onPress={() => navigation.navigate("MainTabs", { screen: "Scan" })}
+              />
+              <QuickPill
+                icon="time"
+                label="History"
+                onPress={() => navigation.navigate("MainTabs", { screen: "History" })}
+              />
+              <QuickPill
+                icon="git-compare"
+                label="Compare"
+                onPress={() => navigation.navigate("MainTabs", { screen: "Compare" })}
+              />
+              <QuickPill
+                icon="person"
+                label="Profile"
+                onPress={() => navigation.navigate("MainTabs", { screen: "Profile" })}
+              />
+            </ScrollView>
+
+            {/* Pixel-perfect 2x2 KPI Grid */}
             <View style={styles.kpiRows}>
               <View style={styles.kpiRow}>
                 <KpiCard
-                  icon="images-outline"
+                  icon="images"
                   label="Total Scans"
                   value={String(stats?.total_analyses ?? 0)}
-                  tint={colors.primaryDark}
-                  bg={colors.primarySoft}
-                  accent={colors.primary}
+                  tint="#F26A93"
+                  bg="rgba(122, 31, 61, 0.34)"
+                  accent="#7A1F3D"
                 />
                 <KpiCard
-                  icon="analytics-outline"
+                  icon="pulse"
                   label="Avg Confidence"
                   value={avgPct}
-                  tint="#7DD3FC"
-                  bg="rgba(56, 189, 248, 0.14)"
-                  accent="#38BDF8"
+                  tint="#FDA4AF"
+                  bg="rgba(159, 42, 79, 0.28)"
+                  accent="#9F2A4F"
                 />
               </View>
               <View style={styles.kpiRow}>
                 <KpiCard
-                  icon="calendar-outline"
+                  icon="calendar"
                   label="This Week"
                   value={String(thisWeek)}
-                  tint={colors.secondaryDark}
-                  bg={colors.secondarySoft}
-                  accent={colors.secondary}
+                  tint="#FFFFFF"
+                  bg="rgba(255, 255, 255, 0.1)"
+                  accent="#F26A93"
                 />
                 <KpiCard
-                  icon="help-circle-outline"
+                  icon="alert-circle"
                   label="Inconclusive"
                   value={String(stats?.uncertain_analyses ?? 0)}
                   tint={colors.warning}
@@ -196,58 +254,47 @@ export function DashboardScreen() {
               </View>
             </View>
 
-            {/* Quick actions */}
-            <View style={styles.actionsRow}>
-              <TouchableOpacity
-                style={styles.ctaPrimary}
-                onPress={() => navigation.navigate("MainTabs", { screen: "Scan" })}
-              >
-                <Ionicons name="camera-outline" size={20} color={colors.textInverse} />
-                <Text style={styles.ctaPrimaryText}>New Guided Scan</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.ctaSecondary}
-                onPress={() => navigation.navigate("MainTabs", { screen: "Compare" })}
-              >
-                <Ionicons name="git-compare-outline" size={20} color={colors.primaryDark} />
-                <Text style={styles.ctaSecondaryText}>Compare</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Weekly chart */}
+            {/* Weekly Bar Chart */}
             <View style={styles.panel}>
               <View style={styles.panelHead}>
-                <View>
+                <View style={{ flex: 1 }}>
                   <Text style={styles.panelTitle}>Weekly Scan Activity</Text>
-                  <Text style={styles.panelSub}>Last 8 weeks · updates live with website</Text>
+                  <Text style={styles.panelSub}>Last 8 weeks · live with website</Text>
                 </View>
-                <View style={styles.pillBlue}>
-                  <Text style={styles.pillBlueText}>8 Weeks</Text>
+                <View style={styles.badgePill}>
+                  <Text style={styles.badgePillText}>8 Weeks</Text>
                 </View>
               </View>
               <WeeklyBarChart data={weekly} />
             </View>
 
-            {/* Distribution */}
-            <View style={styles.panel}>
-              <View style={styles.panelHead}>
-                <View>
-                  <Text style={styles.panelTitle}>Class Distribution</Text>
-                  <Text style={styles.panelSub}>Breakdown of saved AI predictions</Text>
-                </View>
-              </View>
-              <DistributionBars data={stats?.distribution || []} />
-            </View>
-
-            {/* Fun Interactive Mini-Quiz */}
+            {/* Interactive Blood Moon Myth vs Fact Quiz */}
             <View style={styles.quizCard}>
+              <View style={styles.quizGlow} pointerEvents="none" />
               <View style={styles.quizHead}>
                 <Text style={styles.quizBadge}>MYTH VS FACT</Text>
-                <Text style={styles.quizScore}>Score: {quizScore}</Text>
+                <Text style={styles.quizScore}>
+                  Score {quizScore} · Streak {quizStreak}
+                </Text>
               </View>
+
               <Text style={styles.quizQ}>{currentQ.q}</Text>
+
+              <View style={styles.quizDots}>
+                {MINI_QUIZ.map((_, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.quizDot,
+                      i === quizIdx % MINI_QUIZ.length && styles.quizDotActive,
+                    ]}
+                  />
+                ))}
+              </View>
+
               <View style={styles.quizBtns}>
                 <TouchableOpacity
+                  activeOpacity={0.85}
                   style={[
                     styles.quizBtn,
                     quizPick === "myth" &&
@@ -256,12 +303,18 @@ export function DashboardScreen() {
                   disabled={quizPick !== null}
                   onPress={() => {
                     setQuizPick("myth");
-                    if (currentQ.answer === "myth") setQuizScore((s) => s + 1);
+                    if (currentQ.answer === "myth") {
+                      setQuizScore((s) => s + 1);
+                      setQuizStreak((s) => s + 1);
+                    } else {
+                      setQuizStreak(0);
+                    }
                   }}
                 >
                   <Text style={styles.quizBtnText}>Myth</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
+                  activeOpacity={0.85}
                   style={[
                     styles.quizBtn,
                     quizPick === "fact" &&
@@ -270,21 +323,29 @@ export function DashboardScreen() {
                   disabled={quizPick !== null}
                   onPress={() => {
                     setQuizPick("fact");
-                    if (currentQ.answer === "fact") setQuizScore((s) => s + 1);
+                    if (currentQ.answer === "fact") {
+                      setQuizScore((s) => s + 1);
+                      setQuizStreak((s) => s + 1);
+                    } else {
+                      setQuizStreak(0);
+                    }
                   }}
                 >
                   <Text style={styles.quizBtnText}>Fact</Text>
                 </TouchableOpacity>
               </View>
+
               {quizPick ? (
                 <View style={styles.quizFeedbackWrap}>
                   <Text
                     style={[
                       styles.quizFeedback,
-                      { color: quizPick === currentQ.answer ? colors.success : colors.coral },
+                      { color: quizPick === currentQ.answer ? colors.success : "#FDA4AF" },
                     ]}
                   >
-                    {quizPick === currentQ.answer ? "Nailed it! " : `Actually a ${currentQ.answer.toUpperCase()}! `}
+                    {quizPick === currentQ.answer
+                      ? "Spot on! "
+                      : `Actually a ${currentQ.answer.toUpperCase()}! `}
                     {currentQ.why}
                   </Text>
                   <TouchableOpacity
@@ -294,30 +355,54 @@ export function DashboardScreen() {
                       setQuizIdx((i) => i + 1);
                     }}
                   >
-                    <Text style={styles.quizNextText}>Next Question</Text>
+                    <Text style={styles.quizNextText}>Next Question →</Text>
                   </TouchableOpacity>
                 </View>
               ) : null}
             </View>
 
-            {/* Recent */}
+            {/* Distribution */}
             <View style={styles.panel}>
               <View style={styles.panelHead}>
                 <View>
+                  <Text style={styles.panelTitle}>Class Distribution</Text>
+                  <Text style={styles.panelSub}>Breakdown across 9 skin categories</Text>
+                </View>
+              </View>
+              <DistributionBars data={stats?.distribution || []} />
+            </View>
+
+            {/* Recent Analyses */}
+            <View style={styles.panel}>
+              <View style={styles.panelHead}>
+                <View style={{ flex: 1 }}>
                   <Text style={styles.panelTitle}>Recent Analyses</Text>
-                  <Text style={styles.panelSub}>Tap any item to view Grad-CAM & quality report</Text>
+                  <Text style={styles.panelSub}>Tap any scan for Grad-CAM &amp; quality report</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => navigation.navigate("MainTabs", { screen: "History" })}
                 >
-                  <Text style={styles.viewAll}>View all</Text>
+                  <Text style={styles.viewAll}>View all →</Text>
                 </TouchableOpacity>
               </View>
 
               {(stats?.recent || []).length === 0 ? (
-                <Text style={styles.emptyText}>
-                  No scans recorded yet. Start a guided scan above — it will appear on the website instantly too.
-                </Text>
+                <View style={styles.emptyBox}>
+                  <View style={styles.emptyIconWrap}>
+                    <Ionicons name="scan-outline" size={26} color={colors.primaryDark} />
+                  </View>
+                  <Text style={styles.emptyTitle}>No scans yet</Text>
+                  <Text style={styles.emptyText}>
+                    Start a guided photo scan — it saves and syncs straight to your website history.
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.emptyBtn}
+                    onPress={() => navigation.navigate("MainTabs", { screen: "Scan" })}
+                  >
+                    <Ionicons name="camera" size={16} color="#FFFFFF" />
+                    <Text style={styles.emptyBtnText}>Run Your First Scan</Text>
+                  </TouchableOpacity>
+                </View>
               ) : (
                 stats?.recent.map((item) => (
                   <TouchableOpacity
@@ -326,7 +411,7 @@ export function DashboardScreen() {
                     onPress={() => navigation.navigate("Result", { analysisId: item.id })}
                   >
                     <View style={styles.recentIcon}>
-                      <Ionicons name="scan-outline" size={18} color={colors.primary} />
+                      <Ionicons name="scan-outline" size={18} color={colors.primaryDark} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.recentClass}>{item.predicted_class}</Text>
@@ -355,6 +440,23 @@ export function DashboardScreen() {
   );
 }
 
+function QuickPill({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <TouchableOpacity activeOpacity={0.8} style={styles.quickPill} onPress={onPress}>
+      <Ionicons name={icon} size={16} color={colors.primaryDark} />
+      <Text style={styles.quickPillText}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
 function KpiCard({
   icon,
   label,
@@ -373,7 +475,7 @@ function KpiCard({
   return (
     <View style={[styles.kpiCard, { borderTopColor: accent }]}>
       <View style={[styles.kpiIcon, { backgroundColor: bg }]}>
-        <Ionicons name={icon} size={20} color={tint} />
+        <Ionicons name={icon} size={19} color={tint} />
       </View>
       <Text style={styles.kpiValue}>{value}</Text>
       <Text style={styles.kpiLabel}>{label}</Text>
@@ -384,51 +486,106 @@ function KpiCard({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: spacing.lg, gap: spacing.lg, paddingBottom: 32 },
+
+  // Blood Moon Eclipse Hero
   heroCard: {
-    backgroundColor: "#141B41",
+    backgroundColor: "#14070C",
     borderRadius: radius.xl,
     padding: spacing.xl,
     borderWidth: 1,
-    borderColor: "rgba(99, 102, 241, 0.35)",
+    borderColor: "rgba(242, 106, 147, 0.35)",
     overflow: "hidden",
     position: "relative",
     ...shadow.floating,
   },
-  heroGlow: {
+  eclipseOuter: {
     position: "absolute",
-    top: -45,
-    right: -45,
-    width: 175,
-    height: 175,
-    borderRadius: 88,
-    backgroundColor: "rgba(20, 184, 166, 0.32)",
+    top: -65,
+    right: -55,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    backgroundColor: colors.bloodMoon,
+    opacity: 0.55,
+  },
+  eclipseInner: {
+    position: "absolute",
+    top: -42,
+    right: -32,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: colors.bloodWine,
+    borderWidth: 1,
+    borderColor: "rgba(242, 106, 147, 0.3)",
   },
   heroTop: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
   heroEyebrow: {
     fontSize: 10.5,
-    fontWeight: "700",
-    color: "#5EEAD4",
-    letterSpacing: 1.1,
+    fontWeight: "800",
+    color: colors.primaryDark,
+    letterSpacing: 1.4,
     marginBottom: 4,
   },
-  heroGreeting: { fontSize: 23, fontWeight: "800", color: colors.textInverse },
-  heroSub: { fontSize: 12.5, color: "#CBD5E1", marginTop: 3 },
-  heroLatest: {
-    marginTop: spacing.lg,
+  heroGreeting: { fontSize: 26, fontWeight: "800", color: "#FFFFFF", letterSpacing: -0.4 },
+  heroSub: { fontSize: 12.5, color: "#D4D4D8", marginTop: 3 },
+  heroStatsStrip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    justifyContent: "space-between",
+    marginTop: spacing.xl,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.md,
+    backgroundColor: "rgba(0, 0, 0, 0.42)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+  },
+  heroBigNum: { fontSize: 20, fontWeight: "800", color: "#FFFFFF" },
+  heroBigLabel: { fontSize: 10.5, fontWeight: "600", color: colors.textMuted, marginTop: 1 },
+  heroDivider: { width: 1, height: 28, backgroundColor: "rgba(255, 255, 255, 0.14)" },
+  heroCtaRow: { flexDirection: "row", gap: spacing.md, marginTop: spacing.lg },
+  heroBtnPrimary: {
+    flex: 1.4,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: colors.bloodMoon,
+    borderWidth: 1,
+    borderColor: "rgba(242, 106, 147, 0.6)",
+    paddingVertical: 13,
+    borderRadius: radius.md,
+  },
+  heroBtnPrimaryText: { color: "#FFFFFF", fontWeight: "800", fontSize: 14 },
+  heroBtnSecondary: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.18)",
+    paddingVertical: 13,
     borderRadius: radius.md,
-    paddingVertical: 10,
-    paddingHorizontal: spacing.md,
   },
-  heroLatestLabel: { fontSize: 10.5, fontWeight: "600", color: "#99F6E4", textTransform: "uppercase" },
-  heroLatestValue: { fontSize: 14, fontWeight: "700", color: colors.textInverse, marginTop: 1 },
-  headerRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  greeting: { fontSize: 22, fontWeight: "800", color: colors.text },
-  subGreeting: { fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
+  heroBtnSecondaryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
+
+  pillStrip: { gap: spacing.sm, paddingVertical: 2 },
+  quickPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+  },
+  quickPillText: { fontSize: 13, fontWeight: "700", color: colors.text },
+
   errorCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -439,9 +596,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.dangerBorder,
   },
-  errorText: { flex: 1, fontSize: 12.5, color: "#991B1B" },
+  errorText: { flex: 1, fontSize: 12.5, color: "#FECDD3" },
   loadingWrap: { alignItems: "center", paddingVertical: 48, gap: 12 },
   loadingText: { fontSize: 13, color: colors.textMuted },
+
   kpiRows: { gap: spacing.md },
   kpiRow: { flexDirection: "row", gap: spacing.md },
   kpiCard: {
@@ -450,56 +608,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderColor: colors.border,
     borderTopWidth: 3,
     ...shadow.card,
   },
-  quizCard: {
-    backgroundColor: "#161B3A",
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: "rgba(129, 140, 248, 0.35)",
-    ...shadow.card,
-  },
-  quizHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  quizBadge: {
-    fontSize: 10.5,
-    fontWeight: "800",
-    letterSpacing: 0.9,
-    color: "#FCD34D",
-    backgroundColor: "rgba(251, 191, 36, 0.14)",
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-  },
-  quizScore: { fontSize: 12, fontWeight: "700", color: colors.secondaryDark },
-  quizQ: { fontSize: 16, fontWeight: "700", color: colors.text, lineHeight: 22, marginBottom: spacing.md },
-  quizBtns: { flexDirection: "row", gap: spacing.md },
-  quizBtn: {
-    flex: 1,
-    paddingVertical: 11,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surfaceMuted,
-    alignItems: "center",
-  },
-  quizGood: { borderColor: colors.success, backgroundColor: colors.successSoft },
-  quizBad: { borderColor: colors.coral, backgroundColor: colors.coralSoft },
-  quizBtnText: { fontSize: 14, fontWeight: "700", color: colors.text },
-  quizFeedbackWrap: { marginTop: spacing.md, gap: 8 },
-  quizFeedback: { fontSize: 13, lineHeight: 19, fontWeight: "600" },
-  quizNext: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: radius.pill,
-    backgroundColor: colors.secondarySoft,
-    borderWidth: 1,
-    borderColor: colors.secondary,
-  },
-  quizNextText: { fontSize: 12.5, fontWeight: "700", color: colors.secondaryDark },
   kpiIcon: {
     width: 38,
     height: 38,
@@ -508,34 +620,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: spacing.sm,
   },
-  kpiValue: { fontSize: 22, fontWeight: "800", color: colors.text },
-  kpiLabel: { fontSize: 12, color: colors.textMuted, fontWeight: "500", marginTop: 2 },
-  actionsRow: { flexDirection: "row", gap: spacing.md },
-  ctaPrimary: {
-    flex: 1.5,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: colors.primary,
-    paddingVertical: 14,
-    borderRadius: radius.md,
-    ...shadow.card,
-  },
-  ctaPrimaryText: { color: colors.textInverse, fontWeight: "700", fontSize: 14.5 },
-  ctaSecondary: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: colors.primaryBorder,
-    paddingVertical: 14,
-    borderRadius: radius.md,
-  },
-  ctaSecondaryText: { color: colors.primaryDark, fontWeight: "700", fontSize: 14.5 },
+  kpiValue: { fontSize: 23, fontWeight: "800", color: "#FFFFFF" },
+  kpiLabel: { fontSize: 12, color: colors.textMuted, fontWeight: "600", marginTop: 2 },
+
   panel: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -549,37 +636,131 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "flex-start",
     marginBottom: spacing.md,
+    gap: spacing.sm,
   },
-  panelTitle: { fontSize: 15.5, fontWeight: "700", color: colors.text },
+  panelTitle: { fontSize: 16, fontWeight: "800", color: "#FFFFFF" },
   panelSub: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  pillBlue: {
-    backgroundColor: colors.secondarySoft,
+  badgePill: {
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.pill,
   },
-  pillBlueText: { color: colors.secondary, fontSize: 11, fontWeight: "700" },
+  badgePillText: { color: colors.primaryDark, fontSize: 11, fontWeight: "700" },
   viewAll: { color: colors.primaryDark, fontWeight: "700", fontSize: 13 },
-  emptyText: { fontSize: 13, color: colors.textMuted, lineHeight: 19 },
+
+  quizCard: {
+    backgroundColor: "#140A0E",
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    borderWidth: 1,
+    borderColor: "rgba(242, 106, 147, 0.34)",
+    overflow: "hidden",
+    position: "relative",
+    ...shadow.card,
+  },
+  quizGlow: {
+    position: "absolute",
+    bottom: -40,
+    left: -30,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: "rgba(122, 31, 61, 0.28)",
+  },
+  quizHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
+  quizBadge: {
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 1,
+    color: "#FFFFFF",
+    backgroundColor: colors.bloodMoon,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+  },
+  quizScore: { fontSize: 12, fontWeight: "700", color: "#FDA4AF" },
+  quizQ: { fontSize: 16.5, fontWeight: "700", color: "#FFFFFF", lineHeight: 23, marginBottom: spacing.sm },
+  quizDots: { flexDirection: "row", gap: 6, marginBottom: spacing.md },
+  quizDot: { width: 8, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.18)" },
+  quizDotActive: { width: 22, backgroundColor: colors.primaryDark },
+  quizBtns: { flexDirection: "row", gap: spacing.md },
+  quizBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    alignItems: "center",
+  },
+  quizGood: { borderColor: colors.success, backgroundColor: colors.successSoft },
+  quizBad: { borderColor: colors.coral, backgroundColor: colors.coralSoft },
+  quizBtnText: { fontSize: 14, fontWeight: "800", color: "#FFFFFF" },
+  quizFeedbackWrap: { marginTop: spacing.md, gap: 10 },
+  quizFeedback: { fontSize: 13, lineHeight: 19, fontWeight: "600" },
+  quizNext: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    backgroundColor: colors.bloodMoon,
+    borderWidth: 1,
+    borderColor: "rgba(242, 106, 147, 0.5)",
+  },
+  quizNextText: { fontSize: 12.5, fontWeight: "700", color: "#FFFFFF" },
+
+  emptyBox: { alignItems: "center", paddingVertical: spacing.lg, gap: 8 },
+  emptyIconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  emptyTitle: { fontSize: 15, fontWeight: "800", color: "#FFFFFF" },
+  emptyText: { fontSize: 12.5, color: colors.textMuted, textAlign: "center", lineHeight: 18, maxWidth: 260 },
+  emptyBtn: {
+    marginTop: 6,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: radius.pill,
+    backgroundColor: colors.bloodMoon,
+    borderWidth: 1,
+    borderColor: "rgba(242, 106, 147, 0.5)",
+  },
+  emptyBtnText: { fontSize: 13.5, fontWeight: "800", color: "#FFFFFF" },
+
   recentRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
     paddingVertical: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.surfaceMuted,
+    borderTopColor: "rgba(255, 255, 255, 0.08)",
   },
   recentIcon: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: 12,
     backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
     alignItems: "center",
     justifyContent: "center",
   },
-  recentClass: { fontSize: 14, fontWeight: "700", color: colors.text },
+  recentClass: { fontSize: 14, fontWeight: "700", color: "#FFFFFF" },
   recentMeta: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  recentConf: { fontSize: 13.5, fontWeight: "800", color: colors.text },
-  badgeNormal: { fontSize: 11, fontWeight: "600", color: colors.success, marginTop: 1 },
-  badgeUncertain: { fontSize: 11, fontWeight: "600", color: colors.warning, marginTop: 1 },
+  recentConf: { fontSize: 14, fontWeight: "800", color: "#FFFFFF" },
+  badgeNormal: { fontSize: 11, fontWeight: "700", color: colors.success, marginTop: 1 },
+  badgeUncertain: { fontSize: 11, fontWeight: "700", color: colors.warning, marginTop: 1 },
 });

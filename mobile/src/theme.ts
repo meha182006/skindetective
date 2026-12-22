@@ -1,50 +1,54 @@
 export const colors = {
-  // Calm velvety dark playful-premium palette (matches the website!)
-  bg: "#0A0E1F",
-  surface: "#131932",
-  surfaceElevated: "#1A2242",
-  surfaceMuted: "#0E1429",
-  border: "rgba(148, 163, 184, 0.16)",
-  borderStrong: "rgba(148, 163, 184, 0.28)",
+  // Sonara-inspired Blood Moon OLED Obsidian Black palette
+  bg: "#000000", // true OLED pitch black
+  surface: "#0F0A0D", // velvety obsidian-wine card
+  surfaceElevated: "#181014", // raised charcoal-burgundy
+  surfaceMuted: "#140B10", // inset dark surface
+  border: "rgba(255, 255, 255, 0.11)",
+  borderStrong: "rgba(224, 82, 127, 0.30)",
 
-  navy: "#161B3B",
-  navySoft: "#1E2650",
-  primary: "#14B8A6", // vibrant calm teal
-  primaryDark: "#2DD4BF", // bright teal text on dark
-  primarySoft: "rgba(20, 184, 166, 0.14)",
-  primaryBorder: "rgba(45, 212, 191, 0.36)",
+  // User-chosen Blood Moon anchors (#7A1F3D & #4A1020)
+  bloodMoon: "#7A1F3D",
+  bloodWine: "#4A1020",
+  navy: "#1A0910", // deep eclipse card base
+  navySoft: "#4A1020",
 
-  secondary: "#6366F1", // playful indigo
-  secondaryDark: "#A5B4FC",
-  secondarySoft: "rgba(99, 102, 241, 0.16)",
+  primary: "#7A1F3D", // rich Blood Moon fill
+  primaryDark: "#F26A93", // crisp high-contrast rose highlight on black
+  primarySoft: "rgba(122, 31, 61, 0.30)",
+  primaryBorder: "rgba(242, 106, 147, 0.45)",
+
+  secondary: "#9F2A4F", // vibrant crimson-rose
+  secondaryDark: "#FDA4AF",
+  secondarySoft: "rgba(159, 42, 79, 0.24)",
 
   coral: "#FB7185",
-  coralSoft: "rgba(251, 113, 133, 0.14)",
+  coralSoft: "rgba(251, 113, 133, 0.18)",
 
-  text: "#F1F5FF",
-  textSecondary: "#B8C4E0",
-  textMuted: "#8492B4",
+  text: "#FFFFFF", // stark crisp white
+  textSecondary: "#E4E4E7", // bright readable silver
+  textMuted: "#A1A1AA", // clear zinc-silver
   textInverse: "#FFFFFF",
 
   success: "#34D399",
-  successSoft: "rgba(16, 185, 129, 0.14)",
+  successSoft: "rgba(16, 185, 129, 0.16)",
   warning: "#FBBF24",
-  warningSoft: "rgba(245, 158, 11, 0.12)",
-  warningBorder: "rgba(251, 191, 36, 0.34)",
+  warningSoft: "rgba(245, 158, 11, 0.13)",
+  warningBorder: "rgba(251, 191, 36, 0.38)",
   danger: "#FB7185",
-  dangerSoft: "rgba(244, 63, 94, 0.14)",
-  dangerBorder: "rgba(251, 113, 133, 0.36)",
+  dangerSoft: "rgba(244, 63, 94, 0.16)",
+  dangerBorder: "rgba(251, 113, 133, 0.42)",
 
   chartPalette: [
-    "#2DD4BF",
-    "#818CF8",
-    "#FB7185",
+    "#F26A93",
+    "#E11D48",
+    "#7A1F3D",
+    "#FDA4AF",
     "#FBBF24",
     "#34D399",
     "#38BDF8",
     "#C084FC",
-    "#F472B6",
-    "#94A3B8",
+    "#A1A1AA",
   ],
 };
 
@@ -70,15 +74,15 @@ export const shadow = {
   card: {
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.28,
-    shadowRadius: 14,
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
     elevation: 4,
   },
   floating: {
-    shadowColor: "#0D9488",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.24,
+    shadowColor: "#7A1F3D",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.45,
     shadowRadius: 20,
-    elevation: 8,
+    elevation: 10,
   },
 };

@@ -60,11 +60,11 @@ export function LoginScreen({ navigation }: Props) {
           <View style={styles.brandHeader}>
             <View style={styles.logoHalo}>
               <View style={styles.logoMark}>
-                <Ionicons name="medkit" size={30} color={colors.textInverse} />
+                <Ionicons name="medkit" size={30} color="#FFFFFF" />
               </View>
             </View>
             <Text style={styles.brandName}>
-              Derma <Text style={{ color: colors.primary }}>AI</Text>
+              Derma <Text style={{ color: colors.primaryDark }}>AI</Text>
             </Text>
             <Text style={styles.brandSub}>
               Clinical-Grade Educational Skin Health Companion
