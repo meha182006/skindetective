@@ -151,12 +151,29 @@
     var pill = mockBody.querySelector(".mock-pill");
     var bars = mockBody.querySelectorAll(".mock-bars div");
 
+    // Put a real dermoscopy sample image as the base layer so dragging 0% -> 100%
+    // unmistakably transitions between original lesion photo and vivid Grad-CAM map.
+    var baseImg = document.createElement("img");
+    baseImg.className = "cv-mock-photo";
+    baseImg.src = "/demo-sample/nevus";
+    baseImg.alt = "Dermoscopy preview sample";
+    mockImage.insertBefore(baseImg, mockImage.firstChild);
+
     function applyHeatmap(pct) {
       if (valLabel) valLabel.textContent = pct + "%";
       if (heatmap) {
         heatmap.style.opacity = (pct / 100).toFixed(2);
+        heatmap.style.transform = "scale(" + (0.85 + (pct / 100) * 0.28).toFixed(2) + ")";
       }
-      mockImage.style.setProperty("--heat", (pct / 100).toFixed(2));
+      if (hud) {
+        var modeText =
+          pct === 0
+            ? "ORIGINAL PHOTO · 224×224"
+            : pct === 100
+            ? "FULL GRAD-CAM · 224×224"
+            : "GRAD-CAM " + pct + "% · 224×224";
+        hud.innerHTML = '<span class="cv-live-dot"></span> ' + modeText;
+      }
     }
 
     if (slider) {
@@ -168,27 +185,31 @@
 
     var PRESETS = {
       nevus: {
+        img: "/demo-sample/nevus",
         pill: "94.2% confidence",
         bars: ["94%", "4%", "2%"],
-        pos: "46% 48%",
-        color: "rgba(45, 212, 191, 0.8)",
+        heatBg: "radial-gradient(circle at 48% 50%, rgba(255,35,35,0.92) 0%, rgba(255,165,0,0.8) 28%, rgba(250,240,40,0.58) 50%, rgba(20,184,166,0.32) 72%, transparent 88%)",
         cap: "Benign melanocytic focus · symmetrical border activation."
       },
       melanoma: {
+        img: "/demo-sample/melanoma",
         pill: "87.6% confidence",
         bars: ["88%", "7%", "5%"],
-        pos: "58% 42%",
-        color: "rgba(251, 146, 60, 0.9)",
+        heatBg: "radial-gradient(circle at 58% 42%, rgba(255,20,20,0.95) 0%, rgba(255,120,0,0.85) 30%, rgba(255,220,30,0.62) 52%, rgba(16,185,129,0.3) 74%, transparent 90%)",
         cap: "Asymmetric margin & pigment network strongly highlighted."
       },
       keratosis: {
+        img: "/demo-sample/seborrheic",
         pill: "91.4% confidence",
         bars: ["91%", "6%", "3%"],
-        pos: "38% 55%",
-        color: "rgba(56, 189, 248, 0.85)",
+        heatBg: "radial-gradient(circle at 42% 54%, rgba(255,55,20,0.92) 0%, rgba(255,190,0,0.78) 32%, rgba(34,211,238,0.48) 58%, rgba(15,118,110,0.2) 78%, transparent 92%)",
         cap: "Surface texture clusters drove the classification."
       }
     };
+
+    if (heatmap) {
+      heatmap.style.background = PRESETS.nevus.heatBg;
+    }
 
     controls.querySelectorAll(".cv-pipe-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -198,18 +219,14 @@
         btn.classList.add("active");
         var preset = PRESETS[btn.getAttribute("data-mode")];
         if (!preset) return;
+        baseImg.src = preset.img;
+        if (heatmap) heatmap.style.background = preset.heatBg;
         if (pill) pill.textContent = preset.pill;
         if (bars.length >= 3) {
           bars[0].style.width = preset.bars[0];
           bars[1].style.width = preset.bars[1];
           bars[2].style.width = preset.bars[2];
         }
-        mockImage.style.background =
-          "radial-gradient(circle at " +
-          preset.pos +
-          ", " +
-          preset.color +
-          " 0%, rgba(15, 118, 110, 0.38) 38%, rgba(10, 36, 35, 0.96) 76%)";
         if (caption) {
           caption.innerHTML = '<i class="bi bi-fire"></i> ' + preset.cap;
         }
