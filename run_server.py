@@ -18,6 +18,6 @@ if __name__ == "__main__":
             if admin_user and not admin_user.is_admin:
                 admin_user.is_admin = True
                 db.session.commit()
-    host = os.environ.get("SKINAPP_HOST", "0.0.0.0")
+    host = os.environ.get("SKINAPP_HOST", "0.0.0.0")  # nosec B104 - intentional for same-Wi-Fi mobile app access
     port = int(os.environ.get("SKINAPP_PORT", "5000"))
     app.run(host=host, port=port, debug=False)

@@ -36,8 +36,22 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure preinstalled Android SDK
+        run: |
+          if [ -z "${ANDROID_HOME:-}" ] && [ -d "/usr/local/lib/android/sdk" ]; then
+            echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+            echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+            SDK_ROOT="/usr/local/lib/android/sdk"
+          else
+            SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          fi
+          echo "Using ANDROID_HOME=$SDK_ROOT"
+          ls -la "$SDK_ROOT"
+          # Ensure licenses directory exists and accept SDK licenses non-interactively
+          SDKMGR="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1 || true)"
+          if [ -n "$SDKMGR" ]; then
+            yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          fi
 
       - name: Install mobile dependencies
         working-directory: mobile
@@ -91,6 +105,9 @@ jobs:
       - name: Build Android release APK
         working-directory: mobile/android
         run: |
+          if [ -n "${ANDROID_HOME:-}" ]; then
+            echo "sdk.dir=$ANDROID_HOME" > local.properties
+          fi
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
