@@ -1098,3 +1098,147 @@ body[data-theme="dark"] { background: var(--bg); color: var(--ink); }
   .topbar-user .d-none { display: none !important; }
   .rsc-actions .btn { width: 100%; }
 }
+
+/* =========================================================
+   Clinical Trust & Elegance Polish Layer (non-breaking UI)
+   ========================================================= */
+:root {
+  --clinical-teal: #0D9488;
+  --clinical-teal-dark: #0F766E;
+  --clinical-sky: #0284C7;
+  --clinical-glow: 0 12px 32px rgba(13, 148, 136, 0.14);
+  --grad-clinical: linear-gradient(135deg, #0D9488 0%, #0284C7 100%);
+}
+
+[data-theme="dark"] {
+  --clinical-glow: 0 12px 32px rgba(13, 148, 136, 0.22);
+}
+
+/* Crisp frosted topbar & subtle elevation */
+.topbar {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Refined clinical cards with gentle depth */
+.panel-card,
+.stat-card,
+.result-simple-card,
+.profile-card {
+  border: 1px solid var(--line);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.panel-card:hover,
+.stat-card:hover {
+  border-color: rgba(13, 148, 136, 0.32);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+}
+
+/* Smooth lift polish */
+.lift:hover {
+  transform: translateY(-3px);
+}
+
+/* Elevated primary & teal clinical buttons */
+.btn-primary,
+.btn-teal {
+  border: none;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-teal {
+  background: var(--grad-clinical);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.24);
+}
+
+.btn-teal:hover,
+.btn-teal:focus {
+  color: #ffffff;
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(13, 148, 136, 0.32);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(74, 158, 219, 0.28);
+}
+
+/* Refined sidebar active indicator */
+.sidebar .nav-item {
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.sidebar .nav-item.active {
+  box-shadow: inset 3px 0 0 var(--clinical-teal);
+}
+
+/* Crisp table rows & thumbnails */
+.history-table thead th {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.history-thumb {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease;
+}
+
+.history-row:hover .history-thumb {
+  transform: scale(1.04);
+}
+
+/* Refined result card & confidence bar */
+.result-simple-card {
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.08);
+}
+
+.top3-bar {
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.top3-bar span {
+  background: var(--grad-clinical);
+  border-radius: 999px;
+}
+
+/* Polished disclaimer & footer readability */
+.disclaimer-inline,
+.app-footer {
+  letter-spacing: 0.005em;
+}
+
+/* Focus rings for accessibility & clinical precision */
+.form-control:focus,
+.form-select:focus,
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+  border-color: var(--clinical-teal);
+}
+
+/* Smooth page content entrance */
+.content {
+  animation: clinicalFadeIn 0.28s ease-out;
+}
+
+@keyframes clinicalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

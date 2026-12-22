@@ -32,7 +32,15 @@ Flask + TensorFlow application for skin disease classification with explainable 
 pip install -r requirements.txt
 ```
 
-### Running the App
+### One-Click Start (Windows)
+Double-click **`start_website.bat`** — it checks Python, syntax, connects to MySQL (or falls back to SQLite `derma_ai_demo.db`), prints your Wi-Fi mobile URL, opens the browser, and launches the server.
+
+### Derma AI Android App (`mobile/`)
+- Download the latest **`derma-ai.apk`** directly from this repository's **Releases** page (built automatically by `.github/workflows/build-derma-ai-apk.yml`), or run **`start_mobile_app.bat`** with Expo Go.
+- Connect the phone and laptop to the **same Wi-Fi / hotspot**, tap **Configure** in Derma AI, and enter the Wi-Fi URL printed by `start_website.bat`.
+- Details: [`mobile/README.md`](mobile/README.md).
+
+### Running the App (Manual)
 ```bash
 python run_server.py
 ```

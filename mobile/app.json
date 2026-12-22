@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Derma AI",
+    "slug": "derma-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Derma AI uses the camera to capture skin lesion images for educational demonstration only.",
+        "NSPhotoLibraryUsageDescription": "Derma AI accesses your photo library so you can select skin images for educational demonstration."
+      }
+    },
+    "android": {
+      "package": "com.dermaai.education",
+      "permissions": ["android.permission.CAMERA"],
+      "adaptiveIcon": {
+        "backgroundColor": "#F0FDFA",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Derma AI to select photos for educational skin analysis demos.",
+          "cameraPermission": "Allow Derma AI to use your camera to take clear photos for educational analysis."
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+name: Build Derma AI Android APK
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/build-derma-ai-apk.yml"
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build & Publish Derma AI APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci --legacy-peer-deps
+
+      - name: TypeScript verification
+        working-directory: mobile
+        run: npx tsc --noEmit
+
+      - name: Generate native Android project (Expo prebuild)
+        working-directory: mobile
+        env:
+          CI: "1"
+        run: npx expo prebuild --platform android --non-interactive --no-install
+
+      - name: Enable cleartext HTTP for same-Wi-Fi server & ensure signed release APK
+        working-directory: mobile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          # Ensure AndroidManifest allows local Wi-Fi plain HTTP (http://<PC-IP>:5000)
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          manifest = manifest_path.read_text(encoding="utf-8")
+          if "android:usesCleartextTraffic=" not in manifest:
+              manifest = manifest.replace(
+                  "<application ",
+                  '<application android:usesCleartextTraffic="true" ',
+                  1,
+              )
+              manifest_path.write_text(manifest, encoding="utf-8")
+              print("Enabled android:usesCleartextTraffic=true in AndroidManifest.xml")
+
+          # Check Gradle signing so release APK installs cleanly on Android devices
+          for name in ("android/app/build.gradle", "android/app/build.gradle.kts"):
+              gradle_path = Path(name)
+              if not gradle_path.exists():
+                  continue
+              gradle = gradle_path.read_text(encoding="utf-8")
+              new_gradle = re.sub(
+                  r"(signingConfig\s*=?\s*signingConfigs\.)release",
+                  r"\1debug",
+                  gradle,
+              )
+              if new_gradle != gradle:
+                  gradle_path.write_text(new_gradle, encoding="utf-8")
+                  print(f"Configured signed release APK in {name}")
+          PY
+
+      - name: Build Android release APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Copy APK to release asset path
+        run: |
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk derma-ai.apk
+          ls -lh derma-ai.apk
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: derma-ai-apk
+          path: derma-ai.apk
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'derma-ai-latest' }}
+          name: Derma AI Android App (${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Latest' }})
+          body: |
+            ## Derma AI — Android App (Educational Demonstration)
+
+            Download **`derma-ai.apk`** below and install it on your Android phone.
+
+            ### How to Connect to the Website (Same Wi-Fi / Hotspot)
+            1. Start the website on your laptop using **`start_website.bat`**.
+            2. Make sure your Android phone and laptop are on the **same Wi-Fi network** (or connect your laptop to your phone's mobile hotspot).
+            3. Open **Derma AI**, tap **Configure** on the login screen, and enter the `Phone App URL (Wi-Fi)` printed by `start_website.bat` (example: `http://192.168.1.25:5000`).
+            4. Sign in with the **exact same email and password** as the website — all scans, charts, and history stay synced automatically.
+
+            > **Educational use only — not a medical diagnosis.**
+          files: derma-ai.apk
+          make_latest: true
+          prerelease: false

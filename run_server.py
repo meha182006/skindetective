@@ -1,7 +1,8 @@
-"""Convenience launcher for local demonstration (XAMPP/MySQL must be running).
+"""Convenience launcher for local and same-Wi-Fi demonstration.
 
 Usage: python run_server.py
-Then open http://127.0.0.1:5000
+Laptop: http://127.0.0.1:5000
+Phone (same Wi-Fi): http://<YOUR-PC-IP>:5000
 """
 import os
 
@@ -17,5 +18,6 @@ if __name__ == "__main__":
             if admin_user and not admin_user.is_admin:
                 admin_user.is_admin = True
                 db.session.commit()
+    host = os.environ.get("SKINAPP_HOST", "0.0.0.0")
     port = int(os.environ.get("SKINAPP_PORT", "5000"))
-    app.run(host="127.0.0.1", port=port, debug=False)
+    app.run(host=host, port=port, debug=False)

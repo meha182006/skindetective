@@ -25,3 +25,7 @@ ps_list.txt
 run_status.txt
 server_live.log
 server_live_err.log
+
+# Local runtime databases
+*.db
+instance/
