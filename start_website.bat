@@ -16,6 +16,13 @@ echo ============================================================
 powershell -NoProfile -Command "try { $c = New-Object Net.Sockets.TcpClient('127.0.0.1', %SKINAPP_PORT%); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
 if not errorlevel 1 (
     echo [OK] Server is already running on http://127.0.0.1:%SKINAPP_PORT%
+    echo.
+    echo   Enter this URL in Derma AI app ^> Configure:
+    for /f "tokens=2 delims=:" %%A in ('ipconfig ^| findstr /C:"IPv4 Address"') do (
+        set "LANIP=%%A"
+        set "LANIP=!LANIP: =!"
+        echo     http://!LANIP!:%SKINAPP_PORT%
+    )
     start "" "http://127.0.0.1:%SKINAPP_PORT%"
     exit /b 0
 )
@@ -38,31 +45,48 @@ if errorlevel 1 (
     )
 )
 
-:: Instant database selection (fast 0.4s port check)
+:: Smart database detection: connect to XAMPP MySQL (auto-start if installed!)
 if not defined SKINAPP_DB_URI (
     python -c "import pymysql; c=pymysql.connect(host='localhost',user='root',password='',connect_timeout=1); c.close()" >nul 2>&1
     if errorlevel 1 (
+        if exist "C:\xampp\mysql_start.bat" (
+            echo [INFO] XAMPP detected — starting MySQL so your old accounts ^& scans load...
+            start "" /min "C:\xampp\mysql_start.bat"
+            timeout /t 4 /nobreak >nul
+            python -c "import pymysql; c=pymysql.connect(host='localhost',user='root',password='',connect_timeout=2); c.close()" >nul 2>&1
+        )
+    )
+    python -c "import pymysql; c=pymysql.connect(host='localhost',user='root',password='',connect_timeout=1); c.close()" >nul 2>&1
+    if errorlevel 1 (
         set "SKINAPP_DB_URI=sqlite:///./derma_ai_demo.db"
-        echo [DB] SQLite demo database: derma_ai_demo.db
+        echo.
+        echo   [WARNING] MySQL ^(XAMPP^) is NOT running.
+        echo   [DB] Falling back to SQLite: derma_ai_demo.db
+        echo   ^(Old accounts stored in XAMPP MySQL will NOT appear until
+        echo    you start MySQL in XAMPP and restart this launcher.^)
+        echo.
     ) else (
-        echo [DB] Local MySQL (XAMPP^): skin_cancer_db
+        echo [DB] Connected to XAMPP MySQL: skin_cancer_db ^(old accounts ^& scans ready!^)
     )
 )
 
 echo.
-echo   Website (Laptop)   : http://127.0.0.1:%SKINAPP_PORT%
+echo   Website ^(Laptop^)   : http://127.0.0.1:%SKINAPP_PORT%
+echo.
+echo   Enter THIS URL inside Derma AI app ^> Configure:
 for /f "tokens=2 delims=:" %%A in ('ipconfig ^| findstr /C:"IPv4 Address"') do (
     set "LANIP=%%A"
     set "LANIP=!LANIP: =!"
-    echo   Derma AI (Wi-Fi^)   : http://!LANIP!:%SKINAPP_PORT%
+    echo     --^> http://!LANIP!:%SKINAPP_PORT%
 )
 echo.
-echo   Opening browser the instant the server is ready...
+echo   TIP: If phone cannot connect, right-click allow_phone_wifi.bat
+echo        and choose "Run as administrator" once on this laptop.
 echo   Keep this window OPEN while using the website or app.
 echo ============================================================
 echo.
 
-:: Hidden watcher polls every 150ms and opens Chrome the instant Flask binds — NO 8s blind delay!
+:: Hidden watcher polls every 150ms and opens Chrome the instant Flask binds — NO blind delay!
 powershell -NoProfile -WindowStyle Hidden -Command "Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-Command','for($i=0;$i -lt 200;$i++){try{$c=New-Object Net.Sockets.TcpClient(''127.0.0.1'',%SKINAPP_PORT%);$c.Close();Start-Process ''http://127.0.0.1:%SKINAPP_PORT%'';break}catch{Start-Sleep -Milliseconds 150}}'"
 
 python run_server.py

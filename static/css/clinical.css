@@ -2743,3 +2743,38 @@ body.app-shell .main {
   border-color: rgba(45, 212, 191, 0.5);
   transform: translateX(3px);
 }
+
+/* Fix bright white Bootstrap floating labels & autofill inside Dark Mode (v11) */
+[data-theme="dark"] .form-floating > label {
+  color: #9AA6C7 !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .form-floating > label::after {
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] .form-floating > .form-control:focus ~ label,
+[data-theme="dark"] .form-floating > .form-control:not(:placeholder-shown) ~ label,
+[data-theme="dark"] .form-floating > .form-select ~ label {
+  color: #5EEAD4 !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .form-floating > .form-control,
+[data-theme="dark"] .form-floating > .form-control:focus {
+  background-color: #0E1429 !important;
+  color: #F1F5FF !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+/* Override Chrome/Edge yellow/white autofill box in dark mode */
+[data-theme="dark"] input:-webkit-autofill,
+[data-theme="dark"] input:-webkit-autofill:hover,
+[data-theme="dark"] input:-webkit-autofill:focus,
+[data-theme="dark"] textarea:-webkit-autofill {
+  -webkit-text-fill-color: #F1F5FF !important;
+  -webkit-box-shadow: 0 0 0 1000px #0E1429 inset !important;
+  box-shadow: 0 0 0 1000px #0E1429 inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
