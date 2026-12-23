@@ -25,9 +25,10 @@ async function rawFetch(baseUrl: string, path: string, options: RequestInit = {}
       ...options,
       credentials: "include",
     });
-  } catch {
+  } catch (err) {
+    const detail = err instanceof Error && err.message ? ` (${err.message})` : "";
     throw new ApiError(
-      `Unable to reach the Skin Detective website at ${baseUrl}. Make sure the server is running and check Server Settings.`,
+      `Unable to reach the Skin Detective website at ${baseUrl}${detail}. Make sure the server is running and check Server Settings.`,
       0
     );
   }
@@ -218,18 +219,26 @@ export const dermaApi = {
     image: { uri: string; fileName?: string | null; mimeType?: string | null },
     symptoms: string[]
   ): Promise<{ ok: true; analysis: AnalysisRecord }> {
-    const form = new FormData();
-    const rawName = image.fileName || `scan_${Date.now()}.jpg`;
-    const safeName = /\.(jpe?g|png)$/i.test(rawName) ? rawName : `${rawName}.jpg`;
-    const mimeType =
-      image.mimeType && /^image\/(jpeg|jpg|png)$/i.test(image.mimeType)
-        ? image.mimeType
-        : safeName.toLowerCase().endsWith(".png")
-        ? "image/png"
-        : "image/jpeg";
+    // Normalize extension & MIME type strictly for Android OkHttp + Flask validate_upload
+    const rawName = (image.fileName || `scan_${Date.now()}.jpg`).replace(/[^a-zA-Z0-9._-]/g, "_");
+    const isPng =
+      /\.png$/i.test(rawName) || (image.mimeType && /png/i.test(image.mimeType));
+    const safeName = /\.(jpe?g|png)$/i.test(rawName)
+      ? rawName
+      : `${rawName}.${isPng ? "png" : "jpg"}`;
+    const mimeType = isPng ? "image/png" : "image/jpeg";
 
+    // Ensure local path URI has a scheme on Android
+    const safeUri =
+      image.uri.startsWith("file://") ||
+      image.uri.startsWith("content://") ||
+      image.uri.startsWith("http")
+        ? image.uri
+        : `file://${image.uri}`;
+
+    const form = new FormData();
     form.append("file", {
-      uri: image.uri,
+      uri: safeUri,
       name: safeName,
       type: mimeType,
     } as unknown as Blob);
@@ -237,12 +246,63 @@ export const dermaApi = {
       form.append("symptoms_json", JSON.stringify({ selected: symptoms }));
     }
 
-    // Existing unmodified /detect endpoint returns the full rich JSON analysis payload!
-    const data = await requestJson<AnalysisRecord & { ok: true }>(baseUrl, "/detect", {
-      method: "POST",
-      body: form,
-    });
+    // Use XMLHttpRequest (withCredentials) for reliable Android multipart FormData uploads
+    const { status, text } = await new Promise<{ status: number; text: string }>(
+      (resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", `${baseUrl}/detect`);
+        xhr.withCredentials = true;
+        xhr.timeout = 60000;
+        xhr.setRequestHeader("Accept", "application/json");
 
+        xhr.onload = () => {
+          resolve({ status: xhr.status, text: xhr.responseText || "" });
+        };
+        xhr.ontimeout = () => {
+          reject(
+            new ApiError(
+              "Upload timed out after 60s. Check that the laptop is awake and not busy.",
+              0
+            )
+          );
+        };
+        xhr.onerror = () => {
+          reject(
+            new ApiError(
+              `Upload connection failed to ${baseUrl}/detect. Confirm the laptop server is running and on the same Wi-Fi/hotspot.`,
+              0
+            )
+          );
+        };
+
+        try {
+          xhr.send(form);
+        } catch (sendErr) {
+          const msg = sendErr instanceof Error ? sendErr.message : "Could not send photo";
+          reject(new ApiError(`Upload error: ${msg}`, 0));
+        }
+      }
+    );
+
+    let payload: Record<string, unknown> = {};
+    try {
+      payload = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      // Non-JSON response (e.g., redirected to /login HTML or server 500)
+    }
+
+    if (status === 401 || (status === 200 && text.includes("Sign in") && !payload.ok)) {
+      throw new ApiError("Your session expired. Please sign out and sign in again.", 401);
+    }
+
+    if (status < 200 || status >= 300 || payload.ok === false) {
+      const msg =
+        (typeof payload.error === "string" && payload.error) ||
+        `Upload failed (HTTP ${status || "network"}).`;
+      throw new ApiError(msg, status, payload.quality as QualityMetrics | undefined);
+    }
+
+    const data = payload as unknown as AnalysisRecord & { ok: true };
     const record: AnalysisRecord = {
       ...data,
       image_url: `/analysis/image/${data.id}`,
